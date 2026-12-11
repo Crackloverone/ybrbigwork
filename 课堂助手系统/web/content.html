@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>上课内容 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/platform.css" />
+<style>
+  /* 原声回放 / 待核对 / 可疑片段：和上课页保持同一套薄荷绿 */
+  .sus { text-decoration: underline wavy #e6a23c; text-underline-offset: 4px; }
+  .play-btn, .fix-mini {
+    border: 1px solid rgba(0,0,0,.10); background: #fff; color: #3c6e5c;
+    border-radius: 999px; font-size: 12px; line-height: 1; padding: 4px 9px;
+    cursor: pointer; margin-left: 6px; flex: none;
+  }
+  .play-btn:hover, .fix-mini:hover { background: #eaf7f0; border-color: #9ed7bb; }
+  .conf-badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    background: #fff5e6; color: #b87c14; border: 1px solid #f3d9a4; flex: none;
+  }
+  .tl-card { display: flex; align-items: flex-start; gap: 8px; }
+  .tl-text { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand-mini"><span class="brand-dot">听</span>课堂听讲助手</div>
+    <span class="tag blue" id="courseTag">上课内容</span>
+    <div class="nav-spacer"></div>
+    <a class="nav-btn" href="/portal">返回工作台</a>
+  </div>
+</nav>
+
+<main class="content-shell">
+  <header class="content-hero">
+    <h1 id="pageTitle">课堂内容</h1>
+    <p id="pageMeta">重点摘要、带时间轴的课程全记录、课后思维导图。</p>
+    <div class="row" style="margin-top:10px">
+      <span class="tag" id="aiTag">内容加载中</span>
+      <a class="tag blue" id="exportMd" href="#">导出 Markdown</a>
+      <a class="tag blue" id="exportHtml" href="#">导出 HTML</a>
+      <button class="tag" id="btnEditSummary" style="border:1px solid var(--line);background:#fff">编辑摘要</button>
+    </div>
+  </header>
+
+  <div class="content-tabs">
+    <button class="on" data-tab="summary">上课重点摘要</button>
+    <button data-tab="full">课程全记录 · 时间轴</button>
+    <button data-tab="mindmap">思维导图</button>
+  </div>
+
+  <section class="content-panel on" data-panel="summary">
+    <div class="summary-box">
+      <div class="card-head" style="margin-bottom:10px">
+        <div><h2>重点摘要</h2><p id="summaryHint">知识库优先，模型不可用时自动退回规则摘要。</p></div>
+        <button class="btn small ghost" id="btnRegenerate">重新生成</button>
+      </div>
+      <div class="summary-text" id="summaryText">正在加载…</div>
+      <div class="point-list" id="pointList"></div>
+      <div id="taskBox"></div>
+      <div id="kbBox"></div>
+    </div>
+  </section>
+
+  <section class="content-panel" data-panel="full">
+    <div class="card">
+      <div class="card-head"><div><h3>课程全记录</h3><p>按上课时间从上到下，含被压缩的口语；点时间可以复制锚点。</p></div><span class="tag" id="fullCount">0 句</span></div>
+      <div class="search-line">
+        <input class="input grow" id="fullSearch" placeholder="搜关键词，例如 梯度、作业、第3页" />
+        <label class="pill-row" style="font-size:13px;color:var(--sub)"><input type="checkbox" id="fullKey" /> 只看重点</label>
+        <label class="pill-row" style="font-size:13px;color:var(--sub)"><input type="checkbox" id="fullReview" /> 只看待核对</label>
+        <button class="btn ghost" id="fullClear">清空</button>
+      </div>
+      <div class="timeline" id="timeline"><div class="empty">正在加载课堂全文…</div></div>
+    </div>
+  </section>
+
+  <section class="content-panel" data-panel="mindmap">
+    <div class="card">
+      <div class="card-head"><div><h3>课后思维导图</h3><p>分支来自本节重点；节点时间可回看。</p></div><span class="tag" id="mmCount">0 个分支</span></div>
+      <div id="mindmapBox"><div class="empty">正在加载导图…</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="editModal">
+  <div class="modal-card" style="width:min(720px,100%)">
+    <h3>编辑课堂摘要</h3>
+    <p>模型只负责起草，最终文字以老师修改为准；保存后会同步到学生端。</p>
+    <label class="label">摘要</label>
+    <textarea class="input" id="editSummaryText" rows="5" maxlength="800" style="width:100%"></textarea>
+    <label class="label" style="margin-top:10px">要点（每行一条，可带时间，例如 12:30 梯度下降）</label>
+    <textarea class="input" id="editPoints" rows="6" style="width:100%"></textarea>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" id="btnEditCancel">取消</button>
+      <button class="btn primary" id="btnEditSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/assets/content.js"></script>
+</body>
+</html>

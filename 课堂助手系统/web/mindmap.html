@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>课堂思维导图 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/style.css" />
+<link rel="stylesheet" href="/assets/unify.css?v=20261211a" />
+</head>
+<body class="mm-body">
+<div class="topbar">
+  <div class="title">课堂思维导图</div>
+  <span class="pill" id="mmCode">课程 —</span>
+  <span class="pill" id="mmStatus">等待课堂</span>
+  <button class="ghost" id="mmRefresh">立即刷新</button>
+  <button class="ghost" id="mmBack">回到课堂</button>
+</div>
+
+<main class="mm-wrap">
+  <div class="card mm-head">
+    <div class="mm-eyebrow">本节自动摘要 · 只由老师讲过的内容生成</div>
+    <h2 id="mmTitle">还没有课堂</h2>
+    <p class="mm-summary" id="mmSummary">老师开始讲课后，重点句会自动长成下面这棵树；不需要老师手动整理。</p>
+    <div class="mm-meta" id="mmMeta"></div>
+    <div class="mm-join" id="mmJoin" hidden>
+      <input id="mmCodeInput" placeholder="输入 4 位课程码" maxlength="4" inputmode="numeric" />
+      <button class="primary" id="mmGo">打开这一课的导图</button>
+    </div>
+  </div>
+
+  <div class="card panel" id="mmEmpty">
+    <div class="empty" id="mmEmptyText">导图还没长出来。等老师讲出第一个定义、考点或结论，这里就会出现第一个分支。</div>
+  </div>
+
+  <div class="mm-canvas" id="mmCanvas" hidden>
+    <div class="card mm-root">
+      <span class="mm-root-tag">本课主题</span>
+      <strong id="mmRoot">—</strong>
+    </div>
+    <div class="mm-stem"></div>
+    <div class="mm-branches" id="mmBranches"></div>
+  </div>
+
+  <div class="card mm-tip">
+    导图只收「定义、公式、考点、作业、结论」这类重点句，闲聊和口头禅不会进树；有课件页时按页分章，没有课件时按讲解节奏自动分段。
+  </div>
+</main>
+
+<script src="/assets/common.js"></script>
+<script src="/assets/mindmap.js"></script>
+</body>
+</html>
+

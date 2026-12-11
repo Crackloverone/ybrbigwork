@@ -1,0 +1,29 @@
+{
+  "lecture": {
+    "title": "梯度下降 · 评测课",
+    "segments": [
+      { "id": "s01", "text": "好，我们开始上课，上次课讲了线性回归，今天讲梯度下降。", "dur_hint": 6.0 },
+      { "id": "s02", "text": "损失函数是指用来衡量预测值和真实值之间差距的函数。", "dur_hint": 6.4 },
+      { "id": "s03", "text": "注意，学习率太大会震荡，太小会收敛得很慢。", "dur_hint": 5.6 },
+      { "id": "s04", "text": "这个结论会考，大家一定要记住。", "dur_hint": 4.4 },
+      { "id": "s05", "text": "今天的作业是用 numpy 实现一个梯度下降，下周一交。", "dur_hint": 6.8 },
+      { "id": "s06", "text": "我们先看一个例子，假设初始点在右边，梯度会指向上坡方向。", "dur_hint": 7.0 },
+      { "id": "s07", "text": "所以第一步是求导，第二步是沿负梯度方向更新参数。", "dur_hint": 6.4 },
+      { "id": "s08", "text": "这里的步长就是学习率，写成 α。", "dur_hint": 4.6 },
+      { "id": "s09", "text": "动量法是在梯度方向上累加一个速度，减少来回震荡。", "dur_hint": 6.2 },
+      { "id": "s10", "text": "本质上，梯度下降是在参数空间里不断找更低的位置。", "dur_hint": 6.0 },
+      { "id": "s11", "text": "大家看这张图，横轴是参数，纵轴是损失。", "dur_hint": 5.0 },
+      { "id": "s12", "text": "另外，张三同学这次的成绩是五十八分，课后来找我。", "dur_hint": 5.8 },
+      { "id": "s13", "text": "有问题现在可以问，或者按桌上的按钮。", "dur_hint": 5.0 },
+      { "id": "s14", "text": "好，今天先讲到这里，下节课我们讲随机梯度下降。", "dur_hint": 5.8 }
+    ],
+    "key_phrases": ["损失函数", "学习率", "会考", "作业", "下周一交", "动量法", "负梯度方向"]
+  },
+  "voices": [
+    { "id": "v1_huihui", "name": "慧慧", "voice": "Microsoft Huihui Desktop", "rate": 0 },
+    { "id": "v2_kangkang", "name": "康康", "voice": "Microsoft Kangkang", "rate": 0 },
+    { "id": "v3_yaoyao", "name": "瑶瑶", "voice": "Microsoft Yaoyao", "rate": 0 },
+    { "id": "v4_huihui_slow", "name": "慧慧·慢", "voice": "Microsoft Huihui Desktop", "rate": -2 },
+    { "id": "v5_kangkang_fast", "name": "康康·快", "voice": "Microsoft Kangkang", "rate": 2 }
+  ]
+}

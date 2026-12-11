@@ -1,0 +1,6 @@
+participant_id,date,room,ref_chars,error_chars,key_hits,key_total,tlx_mental,tlx_physical,tlx_temporal,tlx_performance,tlx_effort,tlx_frustration,note
+P1,2026-12-__,,0,0,0,10,0,0,0,0,0,0,
+P2,2026-12-__,,0,0,0,10,0,0,0,0,0,0,
+P3,2026-12-__,,0,0,0,10,0,0,0,0,0,0,
+P4,2026-12-__,,0,0,0,10,0,0,0,0,0,0,
+P5,2026-12-__,,0,0,0,10,0,0,0,0,0,0,

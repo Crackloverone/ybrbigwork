@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>学生端 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/style.css?v=20261209f" />
+<link rel="stylesheet" href="/assets/live-theme.css?v=20261210a" />
+<link rel="stylesheet" href="/assets/unify.css?v=20261211a" />
+</head>
+<body>
+<div class="topbar">
+  <span class="brand-dot">听</span>
+  <div class="title" id="className">课堂听讲助手</div>
+  <span class="role-tag">学生</span>
+  <span class="pill" id="classPill">班级 —</span>
+  <span class="pill" id="livePill">未连接</span>
+  <span class="pill" id="recPill" style="display:none" title="老师这一段只显示，不写进笔记">不记录</span>
+  <button class="ghost" id="btnFocus">专注模式</button>
+  <button class="ghost" id="btnRead" title="字幕字号：标准 / 大字 / 特大，记住这台设备的选择">字号 标准</button>
+  <button class="ghost" id="btnView" title="行距 / 深色 / 高对比，按教室光线选">显示 标准</button>
+  <button class="ghost" id="btnMode">只看重点</button>
+  <details class="nav-more">
+    <summary>更多</summary>
+    <div class="nav-more-panel">
+      <button id="btnMind">导图</button>
+      <button id="btnCalendar">任务日历</button>
+      <button id="btnTrans" style="display:none">译文 开</button>
+      <button id="btnNote">导出笔记</button>
+    </div>
+  </details>
+</div>
+
+<div class="layout student">
+  <div class="stack">
+    <div class="card announce-bar" id="announceBar" style="display:none">
+      <span class="tag">班级公告</span>
+      <span id="announceText"></span>
+    </div>
+    <div class="card digest-bar" id="digestBar" style="display:none">
+      <span class="digest-tag">正在讲</span>
+      <span id="digestText"></span>
+    </div>
+    <div class="card live3-card">
+      <div class="live3-head">
+        <span class="tag">实时字幕 · 最近三行</span>
+        <a class="pill" id="liveContent" href="#">上课内容 / 回顾</a>
+      </div>
+      <div class="live3" id="live3">
+        <div class="live3-row muted">等待老师开讲…</div>
+        <div class="live3-row muted"></div>
+        <div class="live3-row muted"></div>
+      </div>
+    </div>
+    <div class="card ended-bar" id="endedBar" hidden>
+      <span class="tag">下课了</span>
+      <span>这节课的内容都存下来了，重点、导图和全文可以直接复习。</span>
+      <a class="pill on" id="endedReview" href="#">去复习</a>
+    </div>
+    <div class="card close-card" id="closeCard" hidden>
+      <div class="q-title">下课小结</div>
+      <div class="class-text" id="closeSummary"></div>
+      <div class="close-tasks" id="closeTasks"></div>
+      <div class="q-foot"><span id="closeMeta"></span><a class="pill" id="closeDl" href="#">保存纪要</a></div>
+    </div>
+    <div class="card flow">
+      <div class="flow-head">
+        <span class="pill on" id="modePill">要点模式</span>
+        <span class="live" id="clockText">课堂 00:00</span>
+        <span class="pill slide-pill" id="slidePill" style="display:none"></span>
+        <button class="ghost tiny" id="btnTail" style="display:none">回看 60 秒</button>
+        <button class="ghost tiny" id="btnFull" style="display:none">全文</button>
+        <button class="ghost tiny" id="btnReview">复习</button>
+      </div>
+      <div class="fb-bar" id="fbBar">
+        <button class="fb ok" data-k="understood">✓ 懂了</button>
+        <button class="fb no" data-k="confused">? 没懂</button>
+        <button class="fb re" data-k="repeat">↺ 再说一遍</button>
+        <span class="hint" id="fbHint">点一下就算反馈，不用出声</span>
+      </div>
+      <div class="ghost-live" id="partial" style="display:none"></div>
+      <div class="card class-card" id="classCard" style="display:none">
+        <div class="q-title" id="classTitle"></div>
+        <div class="class-text" id="classText"></div>
+        <div class="q-foot"><span id="classDue"></span><button class="ghost tiny" id="classJump" style="display:none">回放这句</button><span class="pill on">老师已发布</span></div>
+      </div>
+      <div class="card roll-card" id="rollCard" style="display:none">
+        <div class="q-title" id="rollTitle">老师点名了</div>
+        <div class="class-text" id="rollText"></div>
+        <div class="q-foot"><span id="rollMeta"></span><button class="primary tiny" id="rollCheck">我到了</button><button class="ghost tiny" id="rollLeave">请假</button><button class="ghost tiny" id="rollJump" style="display:none">回放这句</button></div>
+      </div>
+      <div class="card quiz-card" id="quizCard" style="display:none">
+        <div class="q-title" id="quizTitle"></div>
+        <div class="q-opts" id="quizOpts"></div>
+        <div class="q-foot"><span id="quizMeta">0 人作答</span><span id="quizMine"></span></div>
+      </div>
+      <div class="items" id="items" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="stack side-stack">
+    <div class="card panel">
+      <h4>同班同学 <span class="hint" id="peerHint">0 人在线</span></h4>
+      <div id="peers" class="peers"><div class="empty">等同学进来</div></div>
+    </div>
+    <div class="card panel">
+      <h4>班级提问墙</h4>
+      <div id="wall" class="wall"><div class="empty">点「公开提问」，问题会出现在墙上，全班都看得到。</div></div>
+    </div>
+    <div class="card panel">
+      <h4>待办与考点</h4>
+      <div id="todos"><div class="empty">暂无</div></div>
+    </div>
+    <div class="card panel">
+      <h4>术语表</h4>
+      <div id="terms"><div class="empty">暂无</div></div>
+    </div>
+    <div class="card panel">
+      <h4>我的疑问</h4>
+      <div id="questions"><div class="empty">按住说话，说“标记一下”即可收藏当前这句。</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="bubble" id="bubble"></div>
+  <div class="dock-row">
+    <button class="hold-btn" id="holdBtn">按住说话 · 低声问</button>
+    <button class="ghost" id="textBtn" style="padding:14px">用文字</button>
+  </div>
+  <div class="dock-quick">
+    <button class="ghost hand-btn" id="handBtn">举手</button>
+    <button data-act="ask">公开提问</button>
+    <button data-cmd="重复一下">重复</button>
+    <button data-cmd="慢一点">慢一点</button>
+    <button data-cmd="这是什么意思">什么意思</button>
+    <button data-cmd="标记一下">标记</button>
+    <button data-cmd="今天有什么作业">作业</button>
+  </div>
+</div>
+
+<!-- 加入课堂 -->
+<div class="modal-mask" id="joinMask">
+  <div class="card modal">
+    <h3>加入课堂</h3>
+    <p>输入老师给的 4 位课程码。你的低声提问只会在你自己的屏幕上显示。</p>
+    <input id="joinCode" placeholder="课程码，例如 4821" inputmode="numeric" />
+    <div style="height:10px"></div>
+    <input id="joinName" maxlength="12" placeholder="你的名字（用于老师端显示在线人数）" />
+    <div class="hint err" id="joinErr" style="display:none"></div>
+    <div class="row">
+      <button class="primary" id="joinGo">进入课堂</button>
+    </div>
+  </div>
+</div>
+
+<!-- 课堂任务日历 -->
+<div class="modal-mask" id="calMask">
+  <div class="card modal wide">
+    <h3>课堂任务日历 <span class="hint" id="calCount"></span></h3>
+    <p>作业和随堂任务按截止日期排；点一条可以直接跳回老师布置它的那一句。</p>
+    <div class="cal-head">
+      <button class="ghost tiny" id="calPrev">上一周</button>
+      <b id="calRange">—</b>
+      <button class="ghost tiny" id="calNow">本周</button>
+      <button class="ghost tiny" id="calNext">下一周</button>
+    </div>
+    <div id="calGrid" class="cal-grid"><div class="empty">正在加载…</div></div>
+    <div id="calUndated" class="cal-undated"></div>
+    <div class="row"><button class="ghost" id="calClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 整节课全文 -->
+<div class="modal-mask" id="fullMask">
+  <div class="card modal wide">
+    <h3>课堂全文 <span class="hint" id="fullMeta">共 0 句</span></h3>
+    <p>从上课第一句到最后一句，按时间连着排，含被压缩的口语。不用回放录音，滑到底就是这节课。</p>
+    <div class="full-tools">
+      <input id="fullSearch" placeholder="搜关键词，例如 梯度、作业" />
+      <button class="ghost tiny" id="fullOnly">只看重点</button>
+      <button class="ghost tiny" id="fullDl">导出 txt</button>
+    </div>
+    <div class="full-count hint" id="fullCount"></div>
+    <div id="fullList" class="full-list"><div class="empty">还在加载…</div></div>
+    <div class="row"><button class="ghost" id="fullClose">关闭</button></div>
+  </div>
+</div>
+
+<button id="btnBackLive" class="back-live" hidden>回到最新 ↓</button>
+
+<!-- 回看最近 60 秒 -->
+<div class="modal-mask" id="tailMask">
+  <div class="card modal">
+    <h3>回看最近 60 秒</h3>
+    <p>刚才低头抄笔记漏掉的句子，从这里补。点一句会跳到它现在的位置。</p>
+    <div id="tailList" class="tail-list"><div class="empty">还在加载…</div></div>
+    <div class="row"><button class="ghost" id="tailClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 术语解释 -->
+<div class="modal-mask" id="termMask">
+  <div class="card modal">
+    <h3 id="termTitle">术语</h3>
+    <p class="term-meta" id="termMeta"></p>
+    <div class="term-body" id="termBody"></div>
+    <div class="row">
+      <button class="ghost" id="termClose">关闭</button>
+      <button class="primary" id="termJump">跳到这一句</button>
+    </div>
+  </div>
+</div>
+
+<!-- 逐句解释 -->
+<div class="modal-mask" id="expMask">
+  <div class="card modal">
+    <h3 id="expTitle">这句在讲什么</h3>
+    <div class="exp-body" id="expBody"></div>
+    <div class="row">
+      <button class="ghost" id="expClose">关闭</button>
+      <button class="ghost" id="expConfused">还是没懂</button>
+      <button class="primary" id="expJump">回到这一句</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/common.js"></script>
+<script src="/assets/recorder.js"></script>
+<script src="/assets/student.js"></script>
+</body>
+</html>
+

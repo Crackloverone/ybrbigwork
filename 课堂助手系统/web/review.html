@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>课后复习 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/style.css" />
+<link rel="stylesheet" href="/assets/unify.css?v=20261211a" />
+</head>
+<body class="mm-body">
+<div class="topbar">
+  <div class="title">课后复习</div>
+  <span class="pill" id="rvCode">课程 —</span>
+  <span class="pill" id="rvStatus">加载中</span>
+  <button class="ghost" id="rvNote">导出我的复习笔记</button>
+  <button class="ghost" id="rvBack">回到课堂</button>
+</div>
+
+<main class="rv-wrap">
+  <div class="card rv-hero">
+    <div class="mm-eyebrow">一节课的归档 · 重点、导图、收藏、全文</div>
+    <h2 id="rvTitle">加载中…</h2>
+    <p class="mm-summary" id="rvSummary">正在整理这节课的内容。</p>
+    <div class="mm-meta" id="rvMeta"></div>
+    <div class="rv-person" id="rvPerson" hidden>
+      <input id="rvName" placeholder="输入你的名字，查看自己的收藏" maxlength="12" />
+      <button class="primary" id="rvLoad">查看我的收藏</button>
+    </div>
+  </div>
+
+  <section class="rv-section">
+    <h3>本课重点 <span class="hint" id="rvKeyCount"></span></h3>
+    <div class="rv-keys" id="rvKeys"><div class="empty">正在整理…</div></div>
+  </section>
+
+  <section class="rv-section">
+    <h3>课堂导图</h3>
+    <div class="rv-map" id="rvMap"><div class="empty">正在生成…</div></div>
+  </section>
+
+  <section class="rv-section rv-two">
+    <div>
+      <h3>我的收藏 <span class="hint" id="rvMarkCount"></span></h3>
+      <div class="rv-marks" id="rvMarks"><div class="empty">还没有收藏。课上点句子右上角的星标，就会出现在这里。</div></div>
+    </div>
+    <div>
+      <h3>术语与作业</h3>
+      <div class="rv-side" id="rvTerms"><div class="empty">暂无</div></div>
+    </div>
+  </section>
+
+  <section class="rv-section">
+    <h3>课堂全文 <span class="hint" id="rvFullCount"></span></h3>
+    <div class="rv-full" id="rvFull"><div class="empty">正在加载…</div></div>
+  </section>
+</main>
+
+<script src="/assets/common.js"></script>
+<script src="/assets/review.js"></script>
+</body>
+</html>
+

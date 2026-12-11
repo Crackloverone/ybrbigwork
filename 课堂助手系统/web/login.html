@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>登录 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/platform.css" />
+</head>
+<body class="auth-page">
+<div class="orb orb-a"></div>
+<div class="orb orb-b"></div>
+
+<main class="auth-shell">
+  <section class="auth-brand">
+    <div class="brand-mark">听</div>
+    <p class="eyebrow">课堂听讲助手</p>
+    <h1>把每一节课，<br />听成可以复习的样子。</h1>
+    <p class="brand-sub">实时三行字幕、课堂重点、时间轴全记录、课后思维导图，以及一眼能跟上的作业与签到。</p>
+    <div class="brand-points">
+      <span>本地优先</span><span>知识库匹配</span><span>离线可用</span>
+    </div>
+  </section>
+
+  <section class="auth-card bento">
+    <div class="auth-tabs">
+      <button id="tabLogin" class="on">登录</button>
+      <button id="tabRegister">注册</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <label class="field">
+        <span>用户名</span>
+        <input id="username" name="username" maxlength="32" placeholder="学号 / 工号 / 自定义用户名" required />
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="password" name="password" type="password" maxlength="64" placeholder="至少 6 位" required />
+      </label>
+      <div id="registerOnly" hidden>
+        <label class="field">
+          <span>显示姓名</span>
+          <input id="displayName" maxlength="24" placeholder="老师点名与花名册会显示这个名字" />
+        </label>
+        <div class="role-pick" id="rolePick">
+          <button type="button" data-role="student" class="on">我是学生</button>
+          <button type="button" data-role="teacher">我是老师</button>
+        </div>
+      </div>
+      <div class="auth-error" id="authError" hidden></div>
+      <button class="auth-submit" id="authSubmit" type="submit">进入工作台</button>
+    </form>
+    <p class="auth-foot">管理员账号由系统首次启动时创建；课堂内容默认只保存在本机。</p>
+  </section>
+</main>
+
+<p class="auth-legacy"><a href="/student">只用 4 位课程码临时进课堂 →</a></p>
+<script src="/assets/login.js"></script>
+</body>
+</html>

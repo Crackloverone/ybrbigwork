@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>工作台 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/platform.css" />
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand-mini"><span class="brand-dot">听</span>课堂听讲助手</div>
+    <span class="tag blue" id="roleTag">工作台</span>
+    <div class="nav-spacer"></div>
+    <span class="model-pill" id="modelPill">模型检测中</span>
+    <button class="nav-btn" id="btnBell">通知 <b id="bellCount" hidden>0</b></button>
+    <span class="user-pill" id="userPill">—</span>
+    <button class="nav-btn" id="btnLogout">退出</button>
+  </div>
+</nav>
+<div class="notify-panel" id="notifyPanel" hidden>
+  <div class="notify-head"><b>通知</b><button class="btn small ghost" id="btnReadAll">全部已读</button></div>
+  <div id="notifyList" class="stack"></div>
+</div>
+
+<main class="shell">
+  <section class="hero">
+    <div>
+      <h2 id="heroTitle">我的班级</h2>
+      <p id="heroSub">班级、课程、课表、签到、上课内容，都从这里进入。</p>
+    </div>
+    <div class="hero-actions" id="heroActions"></div>
+  </section>
+
+  <section id="adminStats" class="grid four" hidden></section>
+  <section id="classArea" class="grid three" style="margin-top:8px"></section>
+  <div id="emptyArea"></div>
+
+  <section id="detail" class="detail-panel" hidden>
+    <div class="detail-hero">
+      <div>
+        <h2 id="detailName">班级</h2>
+        <p id="detailMeta"></p>
+      </div>
+      <div class="row" id="detailActions"></div>
+    </div>
+    <div id="detailStats" class="grid four" style="margin-top:16px"></div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><div><h3>课程与课表</h3><p>按课程开始上课或考试；课表只用于排课与展示。</p></div></div>
+        <div id="courseList" class="stack"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>班级成员</h3><p id="memberHint">0 人</p></div></div>
+        <div id="memberList" class="stack"></div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head">
+          <div><h3>课程表</h3><p>排好的课次，到点开始上课。</p></div>
+          <button class="btn small ghost" id="btnAddPlan" hidden>＋ 排课</button>
+        </div>
+        <div id="planList" class="stack"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>学生数据</h3><p>出勤、提交与成绩；按学生下钻。</p></div></div>
+        <div id="studentStats" class="stack"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head">
+        <div><h3>作业 · 随堂测 · 考试</h3><p>发布后学生可提交；客观题自动判分，主观题由老师批改。</p></div>
+        <button class="btn small primary" id="btnNewAssignment" hidden>＋ 发布任务</button>
+      </div>
+      <div id="assignmentList" class="stack"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-head"><div><h3>历史课次与产出</h3><p>重点摘要、时间轴全文、思维导图都在「上课内容」里。</p></div></div>
+      <div id="historyList" class="stack"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- 新建班级 -->
+<div class="modal-mask" id="classModal">
+  <div class="modal-card">
+    <h3>新建班级</h3>
+    <p>创建后把 6 位邀请码发给学生，学生用账号加入。</p>
+    <label class="label">班级名称</label>
+    <input class="input" id="classNameInput" maxlength="40" placeholder="例如：2024 级计算机 1 班" style="width:100%" />
+    <div style="height:10px"></div>
+    <label class="label">学期（可选）</label>
+    <input class="input" id="classTermInput" maxlength="20" placeholder="例如：2026 秋季" style="width:100%" />
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="classModal">取消</button>
+      <button class="btn primary" id="classCreateGo">创建班级</button>
+    </div>
+  </div>
+</div>
+
+<!-- 加入班级 -->
+<div class="modal-mask" id="joinModal">
+  <div class="modal-card">
+    <h3>加入班级</h3>
+    <p>输入老师给的 6 位班级邀请码。</p>
+    <input class="input" id="joinCodeInput" maxlength="6" inputmode="numeric" placeholder="6 位邀请码" style="width:100%" />
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="joinModal">取消</button>
+      <button class="btn primary" id="joinGo">加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新建课程 -->
+<div class="modal-mask" id="courseModal">
+  <div class="modal-card">
+    <h3>添加课程</h3>
+    <p>课程属于当前班级；可以填一条周课表，也可以留空。</p>
+    <label class="label">课程名称</label>
+    <input class="input" id="courseNameInput" maxlength="40" placeholder="例如：数据结构" style="width:100%" />
+    <div class="hr"></div>
+    <div class="form-line">
+      <div><label class="label">星期</label><input class="input" id="schedWeekday" placeholder="周一" style="width:82px" /></div>
+      <div><label class="label">开始</label><input class="input" id="schedStart" placeholder="08:00" style="width:88px" /></div>
+      <div><label class="label">结束</label><input class="input" id="schedEnd" placeholder="09:40" style="width:88px" /></div>
+      <div><label class="label">教室</label><input class="input" id="schedRoom" placeholder="A305" style="width:100px" /></div>
+    </div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="courseModal">取消</button>
+      <button class="btn primary" id="courseCreateGo">添加课程</button>
+    </div>
+  </div>
+</div>
+
+<!-- 开始课次 -->
+<div class="modal-mask" id="sessionModal">
+  <div class="modal-card">
+    <h3 id="sessionModalTitle">开始上课</h3>
+    <p>系统会开一个课次并生成 4 位课程码；学生从班级工作台进入。</p>
+    <input type="hidden" id="sessionCourseId" />
+    <input type="hidden" id="sessionKind" value="lecture" />
+    <label class="label">本节课标题（可选）</label>
+    <input class="input" id="sessionTitleInput" maxlength="40" placeholder="留空则自动生成" style="width:100%" />
+    <label class="row" style="margin-top:14px;gap:8px">
+      <input type="checkbox" id="sessionCheckin" checked />
+      <span>开始时自动开放签到，并点到全班花名册</span>
+    </label>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="sessionModal">取消</button>
+      <button class="btn primary" id="sessionStartGo">开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 知识库上传 -->
+<div class="modal-mask" id="kbModal">
+  <div class="modal-card">
+    <h3>上传课程知识库</h3>
+    <p>支持 pptx / docx / txt / md。重点摘要和思维导图会先匹配这里的内容。</p>
+    <div id="kbDocs" class="stack" style="margin-bottom:12px"></div>
+    <input type="hidden" id="kbCourseId" />
+    <input class="input" type="file" id="kbFile" accept=".pptx,.docx,.txt,.md" style="width:100%" />
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="kbModal">取消</button>
+      <button class="btn primary" id="kbUploadGo">上传并切块</button>
+    </div>
+  </div>
+</div>
+
+<!-- 班级设置 -->
+<div class="modal-mask" id="classSettingsModal">
+  <div class="modal-card">
+    <h3>班级设置</h3>
+    <p>控制加入方式、邀请码有效期；归档后学生不能再进入新课堂。</p>
+    <label class="label">加入方式</label>
+    <select class="input" id="classJoinMode" style="width:100%">
+      <option value="open">开放加入（输入邀请码直接进班）</option>
+      <option value="approval">申请审批（老师通过后进班）</option>
+    </select>
+    <div style="height:10px"></div>
+    <label class="label">班级说明</label>
+    <textarea class="input" id="classDesc" rows="3" maxlength="200" style="width:100%"></textarea>
+    <div class="row" style="margin-top:14px">
+      <span class="invite">邀请码 <b id="settingsCode">—</b></span>
+      <button class="btn small ghost" id="btnRotateInvite">换邀请码</button>
+      <button class="btn small ghost" id="btnArchiveClass">归档班级</button>
+    </div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="classSettingsModal">取消</button>
+      <button class="btn primary" id="btnSaveClassSettings">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 排课 -->
+<div class="modal-mask" id="planModal">
+  <div class="modal-card">
+    <h3>排一节课</h3>
+    <p>只影响课程表；上课时仍从课程卡片点「上课」。</p>
+    <label class="label">课程</label>
+    <select class="input" id="planCourseSelect" style="width:100%"></select>
+    <div style="height:10px"></div>
+    <label class="label">标题</label>
+    <input class="input" id="planTitle" maxlength="60" placeholder="例如：第 12 讲 · 图的遍历" style="width:100%" />
+    <div class="form-line" style="margin-top:10px">
+      <div><label class="label">开始</label><input class="input" type="datetime-local" id="planTime" style="width:210px" /></div>
+      <div><label class="label">时长(分)</label><input class="input" type="number" id="planDuration" value="45" min="10" max="240" style="width:92px" /></div>
+      <div><label class="label">教室</label><input class="input" id="planRoom" maxlength="20" style="width:110px" /></div>
+    </div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="planModal">取消</button>
+      <button class="btn primary" id="btnCreatePlan">加入课表</button>
+    </div>
+  </div>
+</div>
+
+<!-- 发布任务 -->
+<div class="modal-mask" id="assignmentModal">
+  <div class="modal-card" style="width:min(720px,100%)">
+    <h3>发布作业 / 随堂测 / 考试</h3>
+    <p>保存后立刻发布；作业截止时间可按日期或日期时间。</p>
+    <div class="form-line">
+      <div><label class="label">类型</label>
+        <select class="input" id="asgKind" style="width:120px">
+          <option value="homework">作业</option>
+          <option value="quiz">随堂测</option>
+          <option value="exam">考试</option>
+        </select>
+      </div>
+      <div style="flex:1"><label class="label">课程（可选）</label><select class="input" id="asgCourse" style="width:100%"></select></div>
+    </div>
+    <div style="height:10px"></div>
+    <label class="label">标题</label>
+    <input class="input" id="asgTitle" maxlength="80" placeholder="例如：第 4 章课后练习" style="width:100%" />
+    <div style="height:10px"></div>
+    <label class="label">说明 / 题目文字（没有结构化题目时学生按文字作答）</label>
+    <textarea class="input" id="asgContent" rows="4" maxlength="2000" style="width:100%"></textarea>
+    <div class="form-line" style="margin-top:10px">
+      <div><label class="label">截止</label><input class="input" type="datetime-local" id="asgDue" style="width:210px" /></div>
+      <label class="row" style="gap:6px;margin-top:18px"><input type="checkbox" id="asgLate" checked /><span style="font-size:13px">允许补交</span></label>
+    </div>
+    <div class="hr"></div>
+    <div class="row between"><b style="font-size:14px">结构化题目（可选，客观题自动判分）</b><button class="btn small ghost" id="btnAddQuestion">＋ 添加题目</button></div>
+    <div id="questionBox" class="stack" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="assignmentModal">取消</button>
+      <button class="btn primary" id="btnCreateAssignment">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务详情 / 提交 / 批改 -->
+<div class="modal-mask" id="assignmentDetailModal">
+  <div class="modal-card" style="width:min(760px,100%)">
+    <div class="card-head"><div><h3 id="asgDetailTitle">任务</h3><p id="asgDetailMeta"></p></div><button class="btn small ghost" data-close="assignmentDetailModal">关闭</button></div>
+    <div id="asgDetailBody"></div>
+  </div>
+</div>
+
+<!-- 管理员建号 -->
+<div class="modal-mask" id="adminUserModal">
+  <div class="modal-card">
+    <h3>新建账号</h3>
+    <p>管理员可以创建教师/学生账号；初始密码由你设置。</p>
+    <label class="label">用户名</label><input class="input" id="auUsername" style="width:100%" maxlength="30" />
+    <div style="height:10px"></div>
+    <label class="label">姓名</label><input class="input" id="auName" style="width:100%" maxlength="20" />
+    <div style="height:10px"></div>
+    <label class="label">初始密码</label><input class="input" id="auPassword" type="password" style="width:100%" />
+    <div style="height:10px"></div>
+    <label class="label">角色</label>
+    <select class="input" id="auRole" style="width:100%">
+      <option value="student">学生</option><option value="teacher">教师</option><option value="admin">管理员</option>
+    </select>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="btn ghost" data-close="adminUserModal">取消</button>
+      <button class="btn primary" id="btnCreateUser">创建</button>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>老师端 · 课堂听讲助手</title>
+<link rel="stylesheet" href="/assets/style.css?v=20261209f" />
+<link rel="stylesheet" href="/assets/live-theme.css?v=20261210a" />
+<link rel="stylesheet" href="/assets/unify.css?v=20261211a" />
+</head>
+<body>
+<div class="topbar">
+  <span class="brand-dot">听</span>
+  <div class="title" id="className">课堂听讲助手</div>
+  <span class="role-tag">教师</span>
+  <span class="pill" id="codePill" style="display:none">课程码 —</span>
+  <span class="pill" id="enginePill">引擎加载中</span>
+  <span class="pill" id="latPill">延迟 —</span>
+  <span class="cap-badge" id="capBadge" hidden title="采集链路健康度">—</span>
+  <span class="gate-tip" id="gateTip" hidden></span>
+  <button class="ghost" id="btnFix" style="display:none" title="低置信句待核对">待核对 <b id="fixCount">0</b></button>
+  <button class="ghost" id="btnMic" title="设备选择、10 秒声学校准、声纹注册">麦克风</button>
+  <button class="ghost" id="btnCmd" title="按住说：开始上课 / 这是重点 / 布置作业 / 点名 / 下一页">语音指令</button>
+  <button class="record-btn on" id="btnRecord" title="关掉后字幕照常上屏，但不写进笔记">● 记录中</button>
+  <details class="nav-more">
+    <summary>更多</summary>
+    <div class="nav-more-panel">
+      <button id="btnFast">低延迟 开</button>
+      <button id="btnLang" title="学生端原文下方显示英/日译文；本机 Ollama 异步翻译，不挡字幕">译文 关</button>
+      <button id="btnLib" title="本机保存的所有课堂，重启后也在">课堂库</button>
+      <button id="btnModel" title="本地没有 Ollama 模型时，接 OpenAI 兼容 API">模型</button>
+      <button id="btnHot" style="display:none">课件热词</button>
+      <button id="btnNote" style="display:none">导出笔记</button>
+      <button onclick="location.href='/portal'">返回工作台</button>
+    </div>
+  </details>
+</div>
+
+<div class="layout teacher">
+  <div class="stack">
+    <div class="card stage">
+      <div class="stage-head">
+        <span class="mic-dot" id="micDot"></span>
+        <span id="stageHint">未开始</span>
+        <span class="pill" id="clockPill">00:00</span>
+        <span class="pill" id="voicePill" style="display:none" title="声纹核验：判断这一段是不是老师本人在讲">声纹就绪</span>
+      </div>
+      <div class="digest" id="digestBar" style="display:none">
+        <span class="digest-tag">正在讲</span>
+        <span id="digestText"></span>
+      </div>
+      <div class="stage-text" id="caption" style="display:none">
+        <span class="placeholder">点「开始上课」，允许麦克风后直接讲课。字幕会在这里逐字出现，尾部浅色的是还没稳定的字。</span>
+      </div>
+      <div class="stage-foot">
+        <button id="btnStart" class="primary">开始上课</button>
+        <button id="btnPause" disabled>暂停</button>
+        <button id="btnStop" class="ghost" disabled>结束并生成笔记</button>
+        <button id="btnReplay" class="ghost">演练课稿</button>
+      </div>
+      <div class="footnote">演练课稿不经过麦克风，只用来排练分层与知识沉淀；正式演示请用真实讲述。</div>
+    </div>
+
+    <div class="card live3-card">
+      <div class="live3-head">
+        <span class="tag">实时字幕 · 最近三行</span>
+        <a class="pill" id="liveContent" href="#">上课内容 / 回顾</a>
+      </div>
+      <div class="live3" id="live3">
+        <div class="live3-row muted">点「开始上课」后，这里只留最近三行。</div>
+        <div class="live3-row muted"></div>
+        <div class="live3-row muted"></div>
+      </div>
+    </div>
+
+    <div class="card panel console">
+      <div class="tabs">
+        <button class="tab on" data-tab="tasks">语音待办 <span class="badge" id="taskBadge" hidden>0</span></button>
+        <button class="tab" data-tab="calendar">任务日历</button>
+        <button class="tab" data-tab="quiz">随堂测</button>
+        <button class="tab" data-tab="slide">课件页</button>
+        <button class="tab" data-tab="more">更多 · 教务</button>
+      </div>
+
+      <div class="tab-pane on" data-pane="tasks">
+        <div class="hint" style="margin-bottom:10px">老师讲到“作业 / 随堂测 / 点名”时自动抓出来，先用本机 Ollama 润色，<b>发不发由你决定</b>。识别错了一句，忽略即可，不会自动推给学生。</div>
+        <div id="taskList" class="task-list"><div class="empty">还没有识别到待办。开始讲课后，说到布置作业、随堂小测或点名，会出现在这里。</div></div>
+        <div class="task-manual">
+          <select id="taskKind">
+            <option value="">自动判断</option>
+            <option value="homework">作业</option>
+            <option value="quiz">随堂测</option>
+            <option value="rollcall">点名</option>
+          </select>
+          <input id="taskManual" placeholder="也可以手动补一条，例如：作业是习题3.2，下周一交" maxlength="160" />
+          <button class="ghost tiny" id="taskCompose">识别并润色</button>
+        </div>
+        <div class="hint" id="taskPolishHint">润色：本机 Ollama；连不上会自动退回本地规则。</div>
+      </div>
+
+      <div class="tab-pane" data-pane="calendar">
+        <div class="hint" style="margin-bottom:8px">按截止日期排的本课任务。待确认的作业/小测也会在老师视图里出现，但学生只看到已发布项。点任务可跳回老师讲它的那一句。</div>
+        <div class="cal-head">
+          <button class="ghost tiny" id="calPrev">上一周</button>
+          <b id="calRange">—</b>
+          <button class="ghost tiny" id="calNow">本周</button>
+          <button class="ghost tiny" id="calNext">下一周</button>
+          <span class="hint" id="calCount"></span>
+        </div>
+        <div id="calGrid" class="cal-grid"><div class="empty">正在加载任务日历…</div></div>
+        <div id="calUndated" class="cal-undated"></div>
+      </div>
+
+      <div class="tab-pane" data-pane="quiz">
+        <div class="form-2">
+          <input id="quizQ" placeholder="题目，例如：梯度下降往哪个方向更新参数？" />
+          <div class="grid-2">
+            <input id="quizA" placeholder="选项 A" />
+            <input id="quizB" placeholder="选项 B" />
+            <input id="quizC" placeholder="选项 C（可空）" />
+            <input id="quizD" placeholder="选项 D（可空）" />
+          </div>
+          <div class="row">
+            <button class="primary" id="quizGo">发布到全班</button>
+            <button class="ghost" id="quizClose">公布答案</button>
+          </div>
+        </div>
+        <div id="quizStat" class="quiz-stat"><div class="empty">还没发题。发布后这里实时显示每个选项的票数。</div></div>
+      </div>
+
+      <div class="tab-pane" data-pane="slide">
+        <div class="sub-head">导入课件 · 自动出页列表</div>
+        <div class="row cw-row">
+          <input type="file" id="cwFile" accept=".pptx,.docx,.txt,.md" />
+          <button class="primary tiny" id="cwGo">解析</button>
+        </div>
+        <div class="hint" id="cwHint">支持 .pptx / .docx / .txt / .md。原文件不落盘，只留每页标题与要点，顺手把这门课的术语补进热词表。</div>
+        <div id="cwList" class="cw-list"><div class="empty">还没导入课件。导入后点某一页，就能直接同步到全班屏幕。</div></div>
+
+        <div class="sub-head">或者手动填一页</div>
+        <div class="form-2">
+          <input id="slideTitle" placeholder="这一页标题，例如：3.2 梯度下降法" />
+          <textarea id="slidePoints" placeholder="这一页要点，一行一条（最多 6 条）"></textarea>
+          <div class="row">
+            <input id="slideIdx" value="1" placeholder="页码" style="width:72px" />
+            <button class="primary" id="slideGo">同步到全班屏幕</button>
+          </div>
+        </div>
+        <div id="slideNow" class="empty">还没同步过课件页。</div>
+        <div id="slideStats" class="slide-stats"></div>
+      </div>
+
+      <div class="tab-pane" data-pane="more">
+        <div class="hint" style="margin-bottom:10px">这是一套课中辅助工具，作业与出勤属于教务动作，默认折叠在这里，演示时可以直接跳过。</div>
+        <div class="sub-head">点名 / 签到</div>
+        <div class="roll-box">
+          <div id="rollNow" class="empty">还没点名。语音说到“点名 / 签到”会先在「语音待办」里等你确认。</div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary tiny" id="rollStart">点名在线学生</button>
+            <button class="ghost tiny" id="rollClose">结束点名</button>
+          </div>
+          <div class="hint" id="rollHint">学生端会出现「我到了」，点一下就算签到。</div>
+        </div>
+        <div class="sub-head">课后作业</div>
+        <div class="form-2">
+          <input id="hwText" placeholder="作业内容，例如：用 numpy 实现批量梯度下降" />
+          <input id="hwDue" placeholder="截止（可选），例如：下次课 / 周五" />
+          <button class="primary" id="hwGo">发布作业</button>
+        </div>
+        <div id="hwList" class="empty">还没布置作业。</div>
+        <div class="sub-head">出勤</div>
+        <div id="attList"><div class="empty">还没有学生进入课堂。</div></div>
+        <div class="row"><button class="ghost" id="attCsv">下载出勤 CSV</button></div>
+      </div>
+    </div>
+
+    <div class="card panel" id="streamPanel" style="display:none">
+      <div class="panel-head">
+        <div class="stream-title">
+          <h4>课堂流</h4>
+          <div class="seg-tabs">
+            <button class="seg on" id="tabSingle">单条目</button>
+            <button class="seg" id="tabFull">全文</button>
+          </div>
+        </div>
+        <div class="stream-acts">
+          <button class="ghost tiny" id="btnReview" title="把重点、导图、全文收成一页复习">复习页</button>
+          <button class="ghost tiny" id="btnMind" title="把这一节课的重点长成一张导图">思维导图</button>
+          <button class="ghost tiny" id="btnFullTxt" title="从第一句到最后一句，导出纯文本">全文 txt</button>
+        </div>
+      </div>
+      <div class="stream-body" id="streamBody">
+        <div class="stream-time" id="streamTime" hidden>当前 00:00</div>
+        <div id="teacherLog" class="kp-list"><div class="empty">开始讲课后，这里按时间倒序显示全部条目，包括被压掉的口语。</div></div>
+        <div id="teacherFull" class="full-plain" hidden><div class="empty">整节课的文字会按顺序出现在这里，不带时间，像一份干净的讲稿。</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card panel">
+      <div class="panel-head">
+        <h4>课堂反馈 <span class="hint" id="fbHint">没人反馈</span></h4>
+      </div>
+      <div class="fb-alert" id="fbAlert" style="display:none"></div>
+      <div id="fbList" class="fb-list">
+        <div class="empty">学生端有「懂了 / 没懂 / 再说」三个按钮，一点就回，不用出声。这里按句聚合并提示重讲。</div>
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head">
+        <h4>班级成员 <span class="hint" id="rosterHint">0 人在线</span></h4>
+        <button class="ghost tiny" id="btnClearHands">清空举手</button>
+      </div>
+      <div id="roster" class="roster"><div class="empty">把课程码发给学生，他们进来后会出现在这里。</div></div>
+      <div class="announce-box">
+        <input id="announceInput" placeholder="发一句班级公告，全班屏幕同时弹出" maxlength="80" />
+        <button class="primary tiny" id="announceGo">发送</button>
+      </div>
+    </div>
+    <div class="card panel">
+      <h4>课堂状态</h4>
+      <div id="stats"><div class="empty">等待创建课堂…</div></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head">
+        <h4>班级提问墙</h4>
+        <span class="hint" id="wallHint">0 条</span>
+      </div>
+      <div id="wall" class="wall"><div class="empty">学生点「公开提问」，问题会出现在这里，也同步到全班。</div></div>
+    </div>
+    <div class="card panel">
+      <h4>关键点直播</h4>
+      <div class="kp-list" id="keypoints"><div class="empty">还没有重点，开始讲课后出现。</div></div>
+    </div>
+    <div class="card panel">
+      <h4>学生活动（只显示类型，不显示内容）</h4>
+      <div id="activity" class="empty">暂无</div>
+    </div>
+  </div>
+</div>
+
+<!-- 创建课堂 -->
+<div class="modal-mask" id="createMask">
+  <div class="card modal">
+    <h3>创建一堂课</h3>
+    <p>课程码会自动生成。课件文本只用来生成热词表，不会上传到任何外部服务。</p>
+    <input id="createTitle" placeholder="课堂名称，例如：数据结构 · 二叉树" />
+    <div style="height:10px"></div>
+    <textarea id="createMaterial" placeholder="（可选）把 PPT 或教材这一章的正文粘进来，系统会提取术语，用于纠正识别错字。"></textarea>
+    <div class="hint err" id="createErr" style="display:none"></div>
+    <div class="row">
+      <button class="ghost" id="createCancel">已有课程码，去加入</button>
+      <button class="primary" id="createGo">创建并进入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 课件热词 -->
+<div class="modal-mask" id="hotMask">
+  <div class="card modal">
+    <h3>课件热词</h3>
+    <p>粘贴这一章的课件文本。术语会进入纠错表，专门治“傅里叶→复利叶”这类错。</p>
+    <textarea id="hotText" placeholder="例如：梯度下降、损失函数、学习率、动量法、批量大小…"></textarea>
+    <div class="hot-chips" id="hotChips"></div>
+    <div class="row">
+      <button class="ghost" id="hotCancel">关闭</button>
+      <button class="primary" id="hotSave">保存热词</button>
+    </div>
+  </div>
+</div>
+
+<!-- 课堂库 -->
+<div class="modal-mask" id="libMask">
+  <div class="card modal wide">
+    <h3>课堂库 <span class="hint" id="libHint">本机保存的历史课堂</span></h3>
+    <p>课结束后也留在这里：能接着讲、能看复习页，也可以删掉。数据只在本机，不上传。</p>
+    <div id="libList" class="lib-list"><div class="empty">还在加载…</div></div>
+    <div class="row"><button class="ghost" id="libClose">关闭</button></div>
+  </div>
+</div>
+
+<!-- 可选 API 模型 -->
+<div class="modal-mask" id="modelMask">
+  <div class="card modal wide">
+    <h3>模型设置 <span class="hint" id="modelStatus">本地优先</span></h3>
+    <p>本地有 Ollama 模型时优先用本地，不会把课堂内容发到外网；本机没有模型或连不上时，自动使用下面的 API。API Key 只保存在这台电脑上，不会发给学生。</p>
+    <div class="model-form">
+      <label>运行模式
+        <select id="modelMode">
+          <option value="auto">自动：本地优先，失败再走 API</option>
+          <option value="ollama">只用本地 Ollama</option>
+          <option value="api">只用 API</option>
+        </select>
+      </label>
+      <label>API 地址（OpenAI 兼容）
+        <input id="modelBase" placeholder="例如 https://api.openai.com/v1 或 https://api.deepseek.com" autocomplete="off" />
+      </label>
+      <label>模型名
+        <input id="modelName" placeholder="例如 gpt-4o-mini / deepseek-chat / qwen-plus" autocomplete="off" />
+      </label>
+      <label>API Key <span class="hint" id="modelKeyState"></span>
+        <input id="modelKey" type="password" placeholder="留空表示不修改已保存的 Key" autocomplete="new-password" />
+      </label>
+    </div>
+    <div class="row">
+      <button class="ghost" id="modelTest">测试连接</button>
+      <button class="ghost" id="modelClose">关闭</button>
+      <button class="primary" id="modelSave">保存</button>
+    </div>
+    <div class="hint" id="modelHint" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- 下课自动纪要 -->
+<div class="modal-mask" id="closeMask">
+  <div class="card modal wide">
+    <h3>下课纪要 · 自动生成</h3>
+    <p class="hint" id="closeMeta">下课后自动汇总本节重点、任务清单、点名和出勤；内容只来自本课字幕，不编造。</p>
+    <div class="close-summary" id="closeSummary"></div>
+    <div class="sub-head">任务清单</div>
+    <div id="closeTasks" class="close-tasks"></div>
+    <div class="sub-head">点名 / 出勤</div>
+    <div id="closeAtt" class="hint"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="closeCopy">复制纪要</button>
+      <a class="ghost" id="closeDl" href="#">下载 Markdown</a>
+      <button class="primary" id="closeOk">知道了，关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 麦克风自检 -->
+<div class="modal-mask" id="micMask">
+  <div class="card modal">
+    <h3>麦克风自检 <span class="hint" id="micState">未检测</span></h3>
+    <p>10 秒校准：先安静 3 秒测本底噪声，再朗读 7 秒测音量、削波和啸叫。音频只做信号分析，不识别、不落盘、不外发。</p>
+    <label class="field-label">输入设备</label>
+    <select id="micDevice"><option value="">系统默认</option></select>
+    <div class="mic-toggles">
+      <label><input type="checkbox" id="micEC" checked /> 回声消除（外放时开）</label>
+      <label><input type="checkbox" id="micNS" /> 降噪（会削尾音，默认关）</label>
+      <label><input type="checkbox" id="micAGC" /> 自动增益（会让音量忽大忽小，默认关）</label>
+      <label><input type="checkbox" id="micAdapt" checked /> 自适应断句（句子没说完就多等一会儿，默认开）</label>
+    </div>
+    <div class="mic-meter"><i id="micBar"></i></div>
+    <div class="hint" id="micLiveHint">打开后对着麦克风说话，绿色进度条会跟着跳。</div>
+    <div class="row">
+      <button class="primary" id="micProbe">开始 10 秒校准</button>
+      <button class="ghost" id="micEnroll">注册老师声纹（10 秒）</button>
+      <button class="ghost" id="micSave">保存设置</button>
+      <button class="ghost" id="micClose">关闭</button>
+    </div>
+    <div id="micResult" class="mic-result"></div>
+  </div>
+</div>
+
+<!-- 教师语音指令 -->
+<div class="modal-mask" id="cmdMask">
+  <div class="card modal">
+    <h3>语音指令 <span class="hint" id="cmdState">按住说话</span></h3>
+    <p>说话前按住下面的大按钮，说完松开。布置作业、点名、下课这类有副作用的动作，会先出候选，你确认后才生效。</p>
+    <button class="hold-cmd" id="cmdHold">按住说指令</button>
+    <div class="cmd-hear" id="cmdHear">听到的话会显示在这里。</div>
+    <div class="cmd-chips" id="cmdChips"></div>
+    <div class="hint" id="cmdHint">也可以直接点一条命令，等同于说这句话。</div>
+    <div class="row"><button class="ghost" id="cmdClose">关闭</button></div>
+    <div class="cmd-confirm" id="cmdConfirm" style="display:none">
+      <div id="cmdConfirmText"></div>
+      <div class="row">
+        <button class="primary tiny" id="cmdYes">确认执行</button>
+        <button class="ghost tiny" id="cmdNo">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 待核对 -->
+<div class="modal-mask" id="fixMask">
+  <div class="card modal wide">
+    <h3>待核对 <span class="hint" id="fixMeta">低置信句</span></h3>
+    <p>这些句子要么音频太小声，要么和课件热词只差一个音。点「听」听原声，点「改」直接改字；改过的会自动学成热词，后半天不再犯。</p>
+    <div id="fixList" class="fix-list"><div class="empty">还没有待核对的句子。</div></div>
+    <div class="row"><button class="ghost" id="fixClose">关闭</button></div>
+  </div>
+</div>
+
+<script src="/assets/common.js"></script>
+<script src="/assets/recorder.js"></script>
+<script src="/assets/teacher.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,21 @@
+# 统一按 LF 存库，Windows 批处理保留 CRLF，避免四人互相"整文件改动"
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制，别做换行转换、也别指望 git 能 diff
+*.wav binary
+*.pcm binary
+*.db binary
+*.zip binary
+*.sha256 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.docx binary
+*.xlsx binary
+
+# 让文档和评测结果在 diff 里可读
+*.md text eol=lf
