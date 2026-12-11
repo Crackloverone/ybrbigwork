@@ -1,87 +1,64 @@
-# 团队协作约定（4 人）
+# 协作约定（自由协作版）
 
 > 项目：课堂听讲助手（语音交互系统设计，第 2 组）
 > 仓库根目录就是 `ybrbigwork`，代码在 `课堂助手系统/`，报告与开题材料在根目录。
 
-## 一、谁管哪块
+这个项目**不切分模块归属**，谁有空谁上，谁碰哪块都行。没有归属就没法靠"这不是我负责的"来挡冲突，所以规则只有三条，都是为了让四个人同时改也不至于互相踩。
 
-按开题报告的分工，每人主责一个模块，联调和文档全员参与。**主责模块的目录，别人不直接改，要改先打招呼。**
+## 三条硬规则
 
-| 成员 | 主责 | 主要目录/文件 |
-|---|---|---|
-| 许展骏 | 语音前端与识别：采集、VAD、Paraformer、声纹 | `backend/app/asr/`、`backend/app/pipeline.py`、`web/assets/recorder.js`、`web/assets/pcm-worklet.js` |
-| 成员二 | 服务端与实时通道：双通道、会话状态、断线补偿、隐私过滤 | `backend/app/main.py`、`backend/app/store.py`、`backend/app/config.py` |
-| 成员三 | 前端与课堂交互：老师端/学生端界面、字幕渲染、回看、术语卡 | `web/*.html`、`web/assets/teacher.js`、`web/assets/student.js`、`web/assets/unify.css` |
-| 成员四 | 内容理解与评测：摘要/作业/导图、知识库匹配、评测脚本与数据 | `backend/app/content.py`（及其同类）、`tools/`、`docs/评测/` |
-
-改别人的文件不是禁止，但必须：先在小群说一声 → 只改自己那段 → PR 里写清楚为什么动它。
-
-## 二、分支模型（够用就好，别上 GitFlow）
-
-- `main`：随时可以跑起来、可以答辩演示。**不直接 push**，只通过合并进入。
-- `dev`：日常集成分支，功能做完先合到这里，每周固定时间把 `dev` 合进 `main`。
-- `feat/<模块>-<一句话>`：自己的活，例如 `feat/voice-vad-tune`、`feat/web-attendance`。
-- `fix/<问题>`：修 bug，例如 `fix/ws-reconnect`。
-
-小改动（改文案、改样式数值）可以直接在 `dev` 上改，改完立刻 push，别攒着。
-
-## 三、每天的标准动作
+**1. 动手前先同步，动完尽快推。**
 
 ```bash
-# 1. 开工前先同步，别在旧代码上写新功能
-git switch dev
-git pull --rebase
-
-# 2. 开自己的分支
-git switch -c feat/web-attendance
-
-# 3. 写代码，小步提交
-git add 具体文件            # 不要 git add -A，容易带进 db 和日志
+git pull --rebase          # 开工第一件事
+# ...写代码...
+git add 具体文件            # 不要 git add -A
 git commit -m "feat(web): 签到卡片补到场人数"
-
-# 4. 推上去，提 PR 合到 dev
-git push -u origin feat/web-attendance
+git push
 ```
 
-PR 要求：标题写清模块，描述里写「改了什么 / 怎么验证的」，**至少 1 人 review 后合并**。合并用 squash 或普通合并都行，但别用 force push 覆盖别人的提交。
+攒三天再推，等于把三天里所有人的改动都变成你的冲突。
 
-## 四、冲突最容易炸的几个文件
+**2. 大文件、数据库、日志永远不进库。**
 
-`teacher.js`（82 KB）、`student.js`、`main.py`（114 KB）、`store.py` 是四个人的公共战场，两个人同时大改必然冲突。
+`models/`、`dist/`、`课堂助手系统/build/`、`*.db`、日志都已在 `.gitignore` 里。提交前扫一眼 `git status`，看到这些东西就是有问题。模型和安装包走群文件或 Release，不要 push。
 
-处理办法：
+**3. 不 force push，不改写别人已经推上去的提交。**
 
-1. 动这几个文件前，群里问一句「我现在改 teacher.js 的签到部分，半小时内别动」。
-2. 只改自己负责的函数/区块，别顺手格式化整个文件（一格式化，diff 全是你的，别人的改动全被冲掉）。
-3. 样式改动集中在 `web/assets/unify.css`，别散落到各个 html 的 `<style>` 里。
+`git push -f` 会把别人的工作直接抹掉，且无法恢复。真需要回退，开一个新提交反向改回去。
 
-## 五、绝对不能进仓库的东西
+## 分支怎么用
 
-`.gitignore` 已经挡住这些，但提交时仍然要看清 `git status`：
+- `main`：随时能跑起来、随时能演示的状态。联调通过才合进来。
+- 日常改动：直接推一个自己的分支，改完合到 `main`；小改动（文案、样式数值、文档）直接推 `main` 也行。
+- 分支名带自己的活：`feat/voice-vad`、`fix/ws-reconnect`、`docs/report`。
 
-- `models/`（208 MB 模型）、`dist/`（218 MB 安装包）、`课堂助手系统/build/`（打包临时目录，370 MB）
-- `*.db`（课堂数据）、`backend/data/audio/`、`backend/data/labels/`、各种 `.log/.err/.out`
-- 任何 API Key。密钥只走环境变量（`CLASSROOM_*`），不写进 `config.py` 的默认值里。
+两个人同时改同一块时，谁先推谁赢，后推的人负责 `git pull --rebase` 解决冲突——这是自由协作的代价，比排班省事。
 
-模型和安装包怎么给同学：模型各自本地放一份（问许展骏要网盘链接），安装包发到群文件或仓库的 Release 附件，**不要 git push**。
+## 冲突最容易炸的地方
 
-## 六、第一次加入（同学照抄）
+`teacher.js`（82 KB）、`student.js`、`main.py`（114 KB）、`store.py` 是四个人的公共战场。两个人同时大改必然冲突，一冲突就是几十处。
+
+- 动这几个文件前，群里说一句"我在改 teacher.js 的签到部分"。
+- 只改自己负责的函数，**别顺手格式化整个文件**——一格式化，diff 全是你的，别人的改动全被冲掉。
+- 样式改动优先堆到 `web/assets/unify.css`，别散到各个 html 的 `<style>` 里。
+
+## 一个人一台机器怎么跑起来
 
 ```bash
-git clone <仓库地址> ybrbigwork
+git clone https://github.com/Crackloverone/ybrbigwork.git
 cd ybrbigwork/课堂助手系统
 pip install -r requirements.txt
-# 把 models 放到 ybrbigwork/models/（问组长要）
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000   # 在 backend 目录下执行
+# 把 models 目录放到 ybrbigwork/models/（问许展骏要，208 MB，不进仓库）
+cd backend
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-跑起来后打开 `http://127.0.0.1:8000`，能进登录页就说明环境通了。
+打开 `http://127.0.0.1:8000`，能进登录页就说明环境通了。
 
-## 七、提交信息写法
+## 报错/改崩了怎么办
 
-`类型(模块): 做了什么`，一句话说清，别写「update」「修改」。
-
-- `feat(voice): 断句阈值按讲课/指令分两档`
-- `fix(web): 学生端刷新后字幕不跟随后端`
-- `docs(report): 补评测章节的延迟预算表`
-- `chore(release): 重建离线包`
+- 想丢掉自己所有未提交的改动：`git restore .`（不可恢复，先确认）
+- 想看某次改动是谁改的：`git log -p -1 文件名`
+- 推不上去提示 non-fast-forward：`git pull --rebase` 再推
+- 实在乱了：先 `git stash` 存一下，再叫人来一起看，别硬 reset
