@@ -144,14 +144,22 @@ class SpeakerVerifier:
         vecs = [v for v in (self.embed(p) for p in parts if p.size >= SAMPLE_RATE * 0.8)
                 if v is not None]
         stability = self._pairwise(vecs)
-        role = "teacher"
-        if sim >= SPEAKER_SAME:
-            # 像老师，但同一段里三个窗口互相差很多 → 老师在跟人同时说话
-            role = "teacher" if stability >= SPEAKER_MIX_SIM else "multi"
-        elif stability < SPEAKER_MIX_SIM:
-            role = "multi"
-        elif sim < SPEAKER_UNKNOWN_SIM:
-            role = "unknown"
+
+        # 逐窗对"老师声纹"打分，比整段一个数更能看出"谁在说"：
+        #   三窗都像老师 → 老师；只有部分窗像 → 老师在跟人抢话；
+        #   一窗都不像 → 这段没有老师。
+        ys = [float(self.profile @ w) for w in vecs]
+        if ys:
+            near = sum(1 for y in ys if y >= SPEAKER_SAME)
+            if near == len(ys):
+                role = "teacher"
+            elif near >= 1:
+                role = "multi"
+            else:
+                # 整段没有老师：窗与窗之间也不像 → 两个陌生人各说一句
+                role = "multi" if stability < SPEAKER_MIX_SIM else "unknown"
+        else:
+            role = "teacher" if sim >= SPEAKER_SAME else "unknown"
         return {"role": role, "sim": round(sim, 3), "stability": round(stability, 3),
                 "same": sim >= SPEAKER_SAME, "calibrated": False}
 

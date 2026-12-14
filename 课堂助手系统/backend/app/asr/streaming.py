@@ -38,6 +38,9 @@ def find_streaming_model(root: Path | None = None) -> tuple[str, Path] | None:
             return ("transducer", d)
         if all((d / f).exists() for f in ("encoder.int8.onnx", "decoder.onnx", "joiner.onnx")):
             return ("transducer", d)
+        # 流式 paraformer：encoder+decoder 双文件（区别于离线版的单个 model.onnx）
+        if all((d / f).exists() for f in ("encoder.int8.onnx", "decoder.int8.onnx", "tokens.txt")):
+            return ("paraformer", d)
         if (d / "model.onnx").exists() and (d / "tokens.txt").exists():
             return ("paraformer", d)
     return None
@@ -105,7 +108,10 @@ class OnlineSegmentStream:
     def detail(self) -> dict[str, Any]:
         text = ""
         try:
-            text = (self.rec.get_result(self.stream).text or "").strip()
+            res = self.rec.get_result(self.stream)
+            # 不同 sherpa-onnx 版本这里返回 str 或带 .text 的对象，都要兼容
+            text = res if isinstance(res, str) else getattr(res, "text", "")
+            text = (text or "").strip()
         except Exception:
             text = self.last_text
         self.last_text = text
@@ -167,14 +173,28 @@ class OnlineFactory:
                     decoding_method="greedy_search",
                 )
             else:
-                self.rec = sherpa_onnx.OnlineRecognizer.from_paraformer(
-                    tokens=tokens,
-                    paraformer=str(d / "model.onnx"),
-                    num_threads=min(8, max(2, (os.cpu_count() or 4))),
-                    sample_rate=SAMPLE_RATE,
-                    feature_dim=80,
-                    decoding_method="greedy_search",
-                )
+                enc = d / "encoder.int8.onnx"
+                dec = d / "decoder.int8.onnx"
+                if not dec.exists():
+                    # 老式离线 paraformer 只有一个 model.onnx，交给 sherpa 的单文件入口
+                    self.rec = sherpa_onnx.OnlineRecognizer.from_paraformer(
+                        tokens=tokens,
+                        paraformer=str(d / "model.onnx"),
+                        num_threads=min(8, max(2, (os.cpu_count() or 4))),
+                        sample_rate=SAMPLE_RATE,
+                        feature_dim=80,
+                        decoding_method="greedy_search",
+                    )
+                else:
+                    self.rec = sherpa_onnx.OnlineRecognizer.from_paraformer(
+                        tokens=tokens,
+                        encoder=str(enc),
+                        decoder=str(dec),
+                        num_threads=min(8, max(2, (os.cpu_count() or 4))),
+                        sample_rate=SAMPLE_RATE,
+                        feature_dim=80,
+                        decoding_method="greedy_search",
+                    )
             self.kind, self.model_dir = kind, d
             self.load_ms = int((time.perf_counter() - t0) * 1000)
             return True

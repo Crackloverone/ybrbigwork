@@ -20,13 +20,42 @@ except Exception:        # pragma: no cover
 
 # ---------------------------------------------------------------- 关键点规则
 
+# 课堂闲聊：出现"题外话"整句不进要点，避免"注意看通知"被当成重点
+_OFFTOPIC = re.compile(r"(题外话|顺便说一句|闲聊|插一句)")
+
+# 作业类误报：算法/并发课上"短作业优先""重复提交"属于术语，不是任务布置
+_HW_FALSE = re.compile(r"(短作业|作业优先|作业调度|作业队列|作业控制块|重复提交|幂等|不能.{0,3}提交)")
+_HW_WORD = re.compile(r"(课后任务|课后练习|习题|练习册|交作业|下次课交|下节课交|周末完成|回去做)")
+
+
+def homework_hit(text: str) -> bool:
+    """句级判断"这句话是不是在布置作业"。
+
+    只按上下文看单个"作业/提交"是不是术语，不做全文排除——
+    否则一整段里出现一次"短作业优先"，整节课的作业都会漏掉（实测端到端召回从 100% 掉到 40%）。
+    """
+    text = text or ""
+    if _HW_WORD.search(text):
+        return True
+    for m in re.finditer("作业", text):
+        ctx = text[max(0, m.start() - 2): m.end() + 3]
+        if re.search(r"(短作业|作业优先|作业调度|作业队列|作业控制块)", ctx):
+            continue
+        return True
+    for m in re.finditer("提交", text):
+        ctx = text[max(0, m.start() - 3): m.end() + 3]
+        if re.search(r"(重复|幂等|不能|禁止)", ctx):
+            continue
+        return True
+    return False
+
 KIND_RULES: list[tuple[str, tuple[str, ...], int]] = [
-    ("exam", ("考试", "期末", "期中", "会考", "考点", "必考", "占分", "大题", "考到", "考题"), 3),
+    ("exam", ("考试", "期末", "期中", "会考", "考点", "必考", "占分", "大题", "考到", "考题", "常考", "重点考"), 3),
     ("homework", ("作业", "提交", "截止", "下次课", "预习", "实验报告", "交上来", "下周一交"), 3),
     ("definition", ("是指", "指的是", "定义为", "称作", "称为", "叫作", "所谓", "意思是"), 3),
     ("formula", ("公式", "等于", "乘以", "除以", "减去", "平方", "开方", "求和", "求导", "写成"), 2),
-    ("rule", ("注意", "记住", "一定要", "关键是", "原则", "必须", "不能"), 2),
-    ("emphasis", ("重要", "核心", "重点", "结论", "总结", "本质上", "关键词"), 2),
+    ("rule", ("注意", "记住", "一定要", "关键是", "原则", "必须", "不能", "背下来", "分清楚", "务必"), 2),
+    ("emphasis", ("重要", "核心", "重点", "结论", "总结", "本质", "关键词"), 2),
     ("example", ("例如", "比如", "举个例子", "假设", "举例"), 1),
     ("step", ("第一步", "第二步", "首先", "其次", "最后", "步骤"), 1),
 ]
@@ -63,10 +92,19 @@ def strip_fillers(text: str) -> str:
 
 def classify(text: str) -> tuple[list[str], int]:
     """返回命中的类型与重要度（3 必读 / 2 要点 / 1 普通 / 0 口语）。"""
+    # 只对单句生效：整段文本里出现一次"题外话"，不能把整节课判成闲聊
+    if len(text) <= 40 and _OFFTOPIC.search(text):
+        return ["filler"], 0
     kinds: list[str] = []
     score = 0
     for kind, words, weight in KIND_RULES:
-        if any(w in text for w in words):
+        # "注意力机制"里的"注意"不是强调词，先剔掉再匹配
+        probe = text.replace("注意力", "") if kind == "rule" else text
+        if kind == "homework":
+            hit = homework_hit(text)
+        else:
+            hit = any(w in probe for w in words)
+        if hit:
             kinds.append(kind)
             score = max(score, weight)
     if _NUMBER_RE.search(text) and score <= 2:
@@ -509,3 +547,5 @@ def energy_per_char(text: str, tokens: Sequence[str], energies: Sequence[float])
     if len(out) < len(text):
         out.extend([1.0] * (len(text) - len(out)))
     return out[: len(text)]
+
+

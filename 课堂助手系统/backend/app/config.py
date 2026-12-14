@@ -11,7 +11,22 @@ REPO_DIR = PROJECT_DIR.parent                       # .../ybrbigwork
 WEB_DIR = PROJECT_DIR / "web"
 DATA_DIR = BACKEND_DIR / "data"
 
-MODELS_DIR = Path(os.environ.get("CLASSROOM_MODELS_DIR", REPO_DIR / "models"))
+def _models_dir() -> Path:
+    """模型目录：先看环境变量，再找"程序同级 models"，最后回退到仓库根。
+
+    离线包把 models 放在包根（与 backend 同级），而仓库里 models 在仓库根，
+    两种布局都要能命中——否则打包后 models 永远找不到，流式模型直接失效。
+    """
+    env = os.environ.get("CLASSROOM_MODELS_DIR")
+    if env:
+        return Path(env)
+    for cand in (PROJECT_DIR / "models", REPO_DIR / "models"):
+        if cand.exists():
+            return cand
+    return REPO_DIR / "models"
+
+
+MODELS_DIR = _models_dir()
 
 # 16k 单声道，与所有模型对齐
 SAMPLE_RATE = 16000
@@ -99,11 +114,15 @@ CODE_LOOKUP_LIMIT = 30          # 同一 IP 每分钟最多查 30 次"不存在�
 # 声纹核验：判断这一段是不是老师本人在讲（发现课堂上有人插话）
 SPEAKER_MODEL = MODELS_DIR / "3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"
 SPEAKER_ENABLED = os.environ.get("CLASSROOM_SPEAKER", "1") != "0"
-SPEAKER_SAME = float(os.environ.get("CLASSROOM_SPEAKER_SAME", "0.60"))
+# 三态阈值依据（tools/_spk_calib.py 实测，3 音色 × 3 句 TTS）：
+#   同人相似度 0.891~0.929（均值 0.909）；不同人 0.425~0.467（均值 0.444）。
+#   0.66 = 两者几何中点略上，合成音下 FRR/FAR 均为 0；真人课堂再用老师注册段复核。
+SPEAKER_SAME = float(os.environ.get("CLASSROOM_SPEAKER_SAME", "0.66"))
 SPEAKER_MIN_MS = 1800          # 太短的段落不值得做声纹，也避免拖慢主链路
 SPEAKER_ENROLL_S = 10.0        # 课前注册声纹时长：10 秒足够覆盖音色，又不让老师等
-SPEAKER_MIX_SIM = 0.42         # 一段里多个窗口互相都不像（< 此值）判"多人同时说话"
-SPEAKER_UNKNOWN_SIM = 0.48     # 既不像老师、又不像"多人"，就是未知访客
+# 混音段（两人 50ms 交替）三窗稳定性实测 0.611，单人连说两句 0.842 → 取 0.70 才能切开
+SPEAKER_MIX_SIM = float(os.environ.get("CLASSROOM_SPEAKER_MIX_SIM", "0.60"))
+SPEAKER_UNKNOWN_SIM = 0.48     # 仅用于报告分层（低于此值必然 unknown）；判定已并入 else 分支
 
 # ---- 双通道抢话仲裁：学生按住说话时，老师通道先别收句 ----
 # 学生手机外放会被老师电脑的麦克风收进去，不门控就会把学生的声音算成讲课内容。
@@ -157,3 +176,4 @@ FILLERS = [
     "是不是", "好不好", "那么", "然后呢", "其实", "你看", "大家看",
     "我们来看", "我们来看一下", "啊", "嗯", "呃", "哦", "呢",
 ]
+

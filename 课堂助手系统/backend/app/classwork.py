@@ -20,6 +20,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from . import api_llm
+from . import textproc
 from .config import (OLLAMA_MODEL, OLLAMA_THREADS, OLLAMA_TIMEOUT,
                      OLLAMA_URL, TASK_MAX_CHARS)
 from .store import Session
@@ -31,6 +32,8 @@ _ROLL = re.compile(r"(点名(?!册)|签到|签个到|到了吗|到了没|答个�
 _QUIZ = re.compile(r"(随堂测|随堂测试|小测|小测验|课堂练习|随堂练习|限时\s*[一二三四五六七八九十\d]+\s*分钟|"
                    r"做一道|做两道|这道题.{0,6}(做|练|答)|测验)")
 _HW = re.compile(r"(作业|课后任务|课后练习|习题|练习册|提交|交作业|下次课交|下节课交|周末完成|回去做)")
+# 术语歧义：算法课"短作业优先"、并发课"重复提交"不是布置作业（实测两处误报，见 tools/_extract_eval.json）
+_HW_FALSE = re.compile(r"(短作业|作业优先|作业调度|作业队列|作业控制块|重复提交|幂等|不能.{0,3}提交)")
 _NOT_TASK = re.compile(r"(作业|随堂测|小测).{0,8}(了吗|听懂|会不会|难不难|写完了吗)")
 _DUE_PATTERNS = [
     re.compile(r"(下下?周[一二三四五六日天])"),
@@ -105,7 +108,7 @@ def detect_kind(text: str, kinds: list[str] | None = None) -> tuple[str, float]:
         return "rollcall", 0.92
     if _QUIZ.search(text):
         return "quiz", 0.88
-    if _HW.search(text) or "homework" in (kinds or []):
+    if textproc.homework_hit(text) or "homework" in (kinds or []):
         # 只提"作业"两个字不够，得有布置/提交/课后之类的动作感
         if re.search(r"(布置|交|提交|做|写|完成|课后|下次|下节|周末|截止|页|题)", text):
             return "homework", 0.90 if "作业" in text else 0.72
