@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="file:///D:/Xuzj/ky/Project/ybrbigwork/课堂助手系统/web/assets/liquid.css">
+<style>
+  body { padding: 28px; }
+  .demo { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; margin-bottom: 26px; }
+  kbd { font: inherit; font-size: 11px; color: var(--ink-3); letter-spacing: .08em; }
+  /* 对照：只留下很软的投影，把 1px 高光边去掉 */
+  .card.no-hair {
+    box-shadow: 0 1px 1px rgba(16,24,40,.03), 0 14px 34px -14px rgba(16,24,40,.13);
+  }
+</style>
+</head>
+<body>
+<main>
+  <kbd>上：有 1px 高光边（本方案）　下：只留投影</kbd>
+  <div class="demo" style="margin-top:12px">
+    <div class="card"><div class="card-h"><span class="card-title">有高光边</span></div><span class="metric-value num">38<small>/ 42</small></span><span class="metric-note">今日签到</span></div>
+    <div class="card"><div class="card-h"><span class="card-title">有高光边</span></div><span class="metric-value num">214<small>句</small></span><span class="metric-note">本课字幕</span></div>
+  </div>
+  <div class="demo">
+    <div class="card no-hair"><div class="card-h"><span class="card-title">无高光边</span></div><span class="metric-value num">38<small>/ 42</small></span><span class="metric-note">今日签到</span></div>
+    <div class="card no-hair"><div class="card-h"><span class="card-title">无高光边</span></div><span class="metric-value num">214<small>句</small></span><span class="metric-note">本课字幕</span></div>
+  </div>
+</main>
+</body>
+</html>

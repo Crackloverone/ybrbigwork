@@ -126,6 +126,12 @@ async def portal_page() -> FileResponse:
     return FileResponse(str(WEB_DIR / "portal.html"))
 
 
+@app.get("/gallery")
+async def gallery_page() -> FileResponse:
+    """液态玻璃设计系统的组件样例页：只用于定稿风格，不接业务数据。"""
+    return FileResponse(str(WEB_DIR / "gallery.html"))
+
+
 @app.get("/content")
 async def content_page() -> FileResponse:
     return FileResponse(str(WEB_DIR / "content.html"))
