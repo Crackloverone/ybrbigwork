@@ -56,7 +56,7 @@ async function createMic(onChunk, opts = {}) {
   let usingWorklet = false;
 
   try {
-    await ctx.audioWorklet.addModule('/assets/pcm-worklet.js');
+    await ctx.audioWorklet.addModule('/assets/audio/pcm-worklet.js');
     node = new AudioWorkletNode(ctx, 'pcm16');
     usingWorklet = true;
   } catch (err) {

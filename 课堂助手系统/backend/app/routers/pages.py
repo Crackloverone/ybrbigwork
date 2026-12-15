@@ -21,45 +21,45 @@ router = APIRouter()
 
 @router.get("/")
 async def index() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "login.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "login.html"))
 
 
 @router.get("/login")
 async def login_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "login.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "login.html"))
 
 
 @router.get("/portal")
 async def portal_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "portal.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "portal.html"))
 
 
 @router.get("/gallery")
 async def gallery_page() -> FileResponse:
     """液态玻璃设计系统的组件样例页：只用于定稿风格，不接业务数据。"""
-    return FileResponse(str(WEB_DIR / "gallery.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "gallery.html"))
 
 
 @router.get("/content")
 async def content_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "content.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "content.html"))
 
 
 @router.get("/teacher")
 async def teacher_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "teacher.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "teacher.html"))
 
 
 @router.get("/student")
 async def student_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "student.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "student.html"))
 
 
 @router.get("/mindmap")
 async def mindmap_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "mindmap.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "mindmap.html"))
 
 
 @router.get("/review")
 async def review_page() -> FileResponse:
-    return FileResponse(str(WEB_DIR / "review.html"))
+    return FileResponse(str(WEB_DIR / "pages" / "review.html"))

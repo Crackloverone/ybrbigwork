@@ -21,6 +21,8 @@ models/
 *.err
 *.out
 smoke_state.json
+# 链路演示的运行产物（每次跑 demo_chain.py 都会重写，只作本地证据，不进库）
+课堂助手系统/docs/评测/链路演示结果.json
 
 # ================= Python =================
 __pycache__/
