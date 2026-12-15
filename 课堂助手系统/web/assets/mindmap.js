@@ -58,7 +58,9 @@ async function load(manual = false) {
   if (!code) return;
   if (manual) el('mmStatus').textContent = '刷新中…';
   try {
-    const res = await fetch(`/api/sessions/${code}/mindmap`);
+    // 优先读课后生成的那一版（老师点过"重新生成"就是模型版）；没有则退回规则版。
+    // ai=1 只读缓存不触发模型，所以刷新页面不会烧 LLM。
+    const res = await fetch(`/api/sessions/${code}/mindmap?ai=1`);
     if (res.status === 404) {
       el('mmStatus').textContent = '课堂不存在';
       el('mmEmpty').hidden = false;

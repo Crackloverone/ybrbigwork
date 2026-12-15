@@ -1,0 +1,156 @@
+{
+  "code": "7795",
+  "token": "-ua2Q12U3skx9QNO",
+  "audio": "s1.wav",
+  "stats": {
+    "audio_sec": 72.1,
+    "wall_sec": 73.4,
+    "items": 12,
+    "partials": 154,
+    "revisions": 0,
+    "tasks": 2,
+    "first_char_ms": 886
+  },
+  "keypoints": 4,
+  "branches": 1,
+  "nodes": 5,
+  "passed": 27,
+  "failed": 0,
+  "rows": [
+    {
+      "name": "健康检查 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "模型已加载",
+      "ok": true,
+      "detail": "{'ok': True, 'engine': 'sherpa-onnx / paraformer-zh-small', 'engine_error': '', 'streaming': {'ready': True, '"
+    },
+    {
+      "name": "建课并拿到课程码",
+      "ok": "7795",
+      "detail": "{'code': '7795', 'title': '演示 · 二叉树遍历', 'teacher_token': '-ua2Q12U3skx9QNO', 'teacher_url': '/teacher?code=7795&token=-ua2Q12U3skx9QNO', 'st"
+    },
+    {
+      "name": "音频推流跑完",
+      "ok": true,
+      "detail": "72.1s 音频 / 73.4s 墙钟"
+    },
+    {
+      "name": "产生字幕条目",
+      "ok": true,
+      "detail": "items=12 partial=154"
+    },
+    {
+      "name": "首字延迟可用",
+      "ok": true,
+      "detail": "886 ms"
+    },
+    {
+      "name": "端到端上屏首字 ≤ 1200ms",
+      "ok": true,
+      "detail": "886 ms"
+    },
+    {
+      "name": "已上屏前缀回改 ≤ 1 次",
+      "ok": true,
+      "detail": "0 次"
+    },
+    {
+      "name": "服务端条目数与推流一致",
+      "ok": true,
+      "detail": "12 vs 12"
+    },
+    {
+      "name": "全文导出 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "全文含课程码表头",
+      "ok": true,
+      "detail": "# 演示 · 二叉树遍历 课程码 7795　时长 01:13　共 12 句  0"
+    },
+    {
+      "name": "全文是逐句带时间戳的",
+      "ok": true,
+      "detail": "14 行"
+    },
+    {
+      "name": "课堂笔记可导出",
+      "ok": true,
+      "detail": "561 字"
+    },
+    {
+      "name": "内容包 Markdown 可导出",
+      "ok": true,
+      "detail": "739 字"
+    },
+    {
+      "name": "重点摘要接口 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "抽到重点条目",
+      "ok": true,
+      "detail": "4 条"
+    },
+    {
+      "name": "重点带时间戳",
+      "ok": true,
+      "detail": "4 条"
+    },
+    {
+      "name": "识别到课堂任务/作业",
+      "ok": true,
+      "detail": "0 条（可为 0，看这节有没有布置）"
+    },
+    {
+      "name": "重新生成（LLM 润色）不报错",
+      "ok": true,
+      "detail": "{'ok': True, 'summary': {'summary': '本节课讲解了遍历的概念，强调了考试必考的顺序，提醒注意左子树为空的情况，并布置了课后练习和习题。', 'points': [{"
+    },
+    {
+      "name": "生成后的导图来自模型",
+      "ok": true,
+      "detail": "engine=ollama:qwen2.5:7b source=model branches=2"
+    },
+    {
+      "name": "生成后的导图分支 ≥ 2",
+      "ok": true,
+      "detail": "2 个分支 / 重点 4 条"
+    },
+    {
+      "name": "导图接口 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "导图有分支",
+      "ok": true,
+      "detail": "1 个分支"
+    },
+    {
+      "name": "导图节点非空",
+      "ok": true,
+      "detail": "5 个节点"
+    },
+    {
+      "name": "复习页 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "导图页 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "内容页 200",
+      "ok": true,
+      "detail": "200"
+    }
+  ]
+}

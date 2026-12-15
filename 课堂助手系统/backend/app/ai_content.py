@@ -62,6 +62,39 @@ def _numbered(rows: list[dict[str, Any]]) -> str:
     return "\n".join(f"[{i + 1}] {r['time']} {r['text']}" for i, r in enumerate(rows))
 
 
+def _lcs_len(a: str, b: str) -> int:
+    """最长公共子串长度：用来判断两句是不是同一句。"""
+    if not a or not b:
+        return 0
+    best = 0
+    prev = [0] * (len(b) + 1)
+    for ch in a:
+        cur = [0] * (len(b) + 1)
+        for j, bh in enumerate(b, 1):
+            if ch == bh:
+                cur[j] = prev[j - 1] + 1
+                if cur[j] > best:
+                    best = cur[j]
+        prev = cur
+    return best
+
+
+def _match_row(text: str, rows: list[dict[str, Any]], used: set[int]) -> int | None:
+    """模型节点找不到编号时，按原句相似度回找重点句（1 基下标）；对不上返回 None。"""
+    best, best_score = None, 0.0
+    for i, row in enumerate(rows, 1):
+        if i in used:
+            continue
+        src = str(row.get("text") or "")
+        common = _lcs_len(text, src)
+        if common < 4:
+            continue
+        score = common / max(1, min(len(text), len(src)))
+        if score > best_score:
+            best, best_score = i, score
+    return best if best_score >= 0.5 else None
+
+
 def _extract_json(raw: str) -> dict[str, Any] | None:
     raw = (raw or "").strip()
     raw = re.sub(r"^```(?:json)?", "", raw).strip()
@@ -263,6 +296,7 @@ def generate_mindmap(session: Any, course_id: str = "", allow_model: bool = True
             root = root.get("label")
         root = str(root or "").strip()[:24]
         branches = []
+        used: set[int] = set()
         for b in (data.get("branches") or [])[:7]:
             if not isinstance(b, dict):
                 continue
@@ -271,15 +305,23 @@ def generate_mindmap(session: Any, course_id: str = "", allow_model: bool = True
             for c in (b.get("children") or [])[:6]:
                 if not isinstance(c, dict):
                     continue
-                try:
-                    idx = int(c.get("id"))
-                except (TypeError, ValueError):
-                    continue
-                if not 1 <= idx <= len(rows):
-                    continue
                 text = str(c.get("text") or "").strip()[:60]
                 if len(text) < 3:
                     continue
+                # 模型给的编号经常越界（重点句只有 3 条，它按自己的编号写 5、7）。
+                # 越界时改用原句比对兜底，比直接丢掉整张图合理；对不上就真的丢，不许编。
+                idx = None
+                try:
+                    cand = int(c.get("id"))
+                except (TypeError, ValueError):
+                    cand = 0
+                if 1 <= cand <= len(rows):
+                    idx = cand
+                else:
+                    idx = _match_row(text, rows, used)
+                if idx is None:
+                    continue
+                used.add(idx)
                 children.append({"text": text, "time": rows[idx - 1]["time"]})
             if label and children:
                 branches.append({"label": label, "children": children})
