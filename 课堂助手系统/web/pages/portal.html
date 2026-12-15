@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>工作台 · 课堂听讲助手</title>
 <link rel="stylesheet" href="/assets/core/platform.css" />
+  <link rel="stylesheet" href="/assets/core/nav.css" />
 </head>
 <body>
+<div id="sitebar"></div>
 <nav class="topnav">
   <div class="topnav-inner">
     <div class="brand-mini"><span class="brand-dot">听</span>课堂听讲助手</div>
@@ -159,14 +161,29 @@
 <div class="modal-mask" id="kbModal">
   <div class="modal-card">
     <h3>上传课程知识库</h3>
-    <p>支持 pptx / docx / txt / md。重点摘要和思维导图会先匹配这里的内容。</p>
+    <p>支持 pptx / docx / txt / md。上传后先由本地模型或 API 模型淬炼成结构化知识块，重点摘要和思维导图会优先匹配这里的内容；模型不可用时自动保留原文切块。</p>
     <div id="kbDocs" class="stack" style="margin-bottom:12px"></div>
     <input type="hidden" id="kbCourseId" />
     <input class="input" type="file" id="kbFile" accept=".pptx,.docx,.txt,.md" style="width:100%" />
     <div class="row" style="margin-top:18px;justify-content:flex-end">
       <button class="btn ghost" data-close="kbModal">取消</button>
-      <button class="btn primary" id="kbUploadGo">上传并切块</button>
+      <button class="btn primary" id="kbUploadGo">上传并淬炼</button>
     </div>
+  </div>
+</div>
+
+<!-- 课程看板 -->
+<div class="modal-mask" id="courseBoardModal">
+  <div class="modal-card" style="width:min(780px,100%)">
+    <div class="card-head">
+      <div><h3 id="courseBoardTitle">课程看板</h3><p id="courseBoardMeta"></p></div>
+      <button class="btn small ghost" data-close="courseBoardModal">关闭</button>
+    </div>
+    <div id="courseBoardStats" class="grid four" style="margin-bottom:16px"></div>
+    <div class="card-head" style="margin-top:4px">
+      <div><h3>历史课次与产出</h3><p>每节课的重点摘要、全记录、复习页与思维导图都在这里。</p></div>
+    </div>
+    <div id="courseBoardSessions" class="stack"></div>
   </div>
 </div>
 
@@ -283,5 +300,6 @@
 </div>
 
 <script src="/assets/student/portal.js"></script>
+<script src="/assets/core/nav.js"></script>
 </body>
 </html>

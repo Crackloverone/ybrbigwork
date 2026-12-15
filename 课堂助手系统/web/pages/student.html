@@ -6,29 +6,35 @@
 <title>学生端 · 课堂听讲助手</title>
 <link rel="stylesheet" href="/assets/core/style.css?v=20261209f" />
 <link rel="stylesheet" href="/assets/core/live-theme.css?v=20261210a" />
-<link rel="stylesheet" href="/assets/core/unify.css?v=20261211a" />
+<link rel="stylesheet" href="/assets/core/unify.css?v=20261215a" />
+  <link rel="stylesheet" href="/assets/core/nav.css" />
 </head>
 <body>
+<div id="sitebar"></div>
 <div class="topbar">
-  <span class="brand-dot">听</span>
-  <div class="title" id="className">课堂听讲助手</div>
-  <span class="role-tag">学生</span>
-  <span class="pill" id="classPill">班级 —</span>
-  <span class="pill" id="livePill">未连接</span>
-  <span class="pill" id="recPill" style="display:none" title="老师这一段只显示，不写进笔记">不记录</span>
-  <button class="ghost" id="btnFocus">专注模式</button>
-  <button class="ghost" id="btnRead" title="字幕字号：标准 / 大字 / 特大，记住这台设备的选择">字号 标准</button>
-  <button class="ghost" id="btnView" title="行距 / 深色 / 高对比，按教室光线选">显示 标准</button>
-  <button class="ghost" id="btnMode">只看重点</button>
-  <details class="nav-more">
-    <summary>更多</summary>
-    <div class="nav-more-panel">
-      <button id="btnMind">导图</button>
-      <button id="btnCalendar">任务日历</button>
-      <button id="btnTrans" style="display:none">译文 开</button>
-      <button id="btnNote">导出笔记</button>
-    </div>
-  </details>
+  <div class="topbar-group left">
+    <span class="brand-dot">听</span>
+    <div class="title" id="className">课堂听讲助手</div>
+    <span class="role-tag">学生</span>
+    <span class="pill" id="classPill">班级 —</span>
+    <span class="pill" id="livePill">未连接</span>
+    <span class="pill" id="recPill" style="display:none" title="老师这一段只显示，不写进笔记">不记录</span>
+  </div>
+  <div class="topbar-group right">
+    <button class="ghost" id="btnFocus">专注模式</button>
+    <button class="ghost" id="btnRead" title="字幕字号：标准 / 大字 / 特大，记住这台设备的选择">字号 标准</button>
+    <button class="ghost" id="btnView" title="行距 / 深色 / 高对比，按教室光线选">显示 标准</button>
+    <button class="ghost" id="btnMode">只看重点</button>
+    <details class="nav-more">
+      <summary>更多</summary>
+      <div class="nav-more-panel">
+        <button id="btnMind">导图</button>
+        <button id="btnCalendar">任务日历</button>
+        <button id="btnTrans" style="display:none">译文 开</button>
+        <button id="btnNote">导出笔记</button>
+      </div>
+    </details>
+  </div>
 </div>
 
 <div class="layout student">
@@ -126,7 +132,7 @@
   <div class="bubble" id="bubble"></div>
   <div class="dock-row">
     <button class="hold-btn" id="holdBtn">按住说话 · 低声问</button>
-    <button class="ghost" id="textBtn" style="padding:14px">用文字</button>
+    <button class="ghost" id="textBtn">用文字</button>
   </div>
   <div class="dock-quick">
     <button class="ghost hand-btn" id="handBtn">举手</button>
@@ -228,6 +234,7 @@
 <script src="/assets/core/common.js"></script>
 <script src="/assets/audio/recorder.js"></script>
 <script src="/assets/student/student.js"></script>
+<script src="/assets/core/nav.js"></script>
 </body>
 </html>
 

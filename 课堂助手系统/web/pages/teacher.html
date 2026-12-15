@@ -6,34 +6,41 @@
 <title>老师端 · 课堂听讲助手</title>
 <link rel="stylesheet" href="/assets/core/style.css?v=20261209f" />
 <link rel="stylesheet" href="/assets/core/live-theme.css?v=20261210a" />
-<link rel="stylesheet" href="/assets/core/unify.css?v=20261211a" />
+<link rel="stylesheet" href="/assets/core/unify.css?v=20261215a" />
+  <link rel="stylesheet" href="/assets/core/nav.css" />
+  <link rel="stylesheet" href="/assets/core/layout.css" />
 </head>
 <body>
+<div id="sitebar"></div>
 <div class="topbar">
-  <span class="brand-dot">听</span>
-  <div class="title" id="className">课堂听讲助手</div>
-  <span class="role-tag">教师</span>
-  <span class="pill" id="codePill" style="display:none">课程码 —</span>
-  <span class="pill" id="enginePill">引擎加载中</span>
-  <span class="pill" id="latPill">延迟 —</span>
-  <span class="cap-badge" id="capBadge" hidden title="采集链路健康度">—</span>
-  <span class="gate-tip" id="gateTip" hidden></span>
-  <button class="ghost" id="btnFix" style="display:none" title="低置信句待核对">待核对 <b id="fixCount">0</b></button>
-  <button class="ghost" id="btnMic" title="设备选择、10 秒声学校准、声纹注册">麦克风</button>
-  <button class="ghost" id="btnCmd" title="按住说：开始上课 / 这是重点 / 布置作业 / 点名 / 下一页">语音指令</button>
-  <button class="record-btn on" id="btnRecord" title="关掉后字幕照常上屏，但不写进笔记">● 记录中</button>
-  <details class="nav-more">
-    <summary>更多</summary>
-    <div class="nav-more-panel">
-      <button id="btnFast">低延迟 开</button>
-      <button id="btnLang" title="学生端原文下方显示英/日译文；本机 Ollama 异步翻译，不挡字幕">译文 关</button>
-      <button id="btnLib" title="本机保存的所有课堂，重启后也在">课堂库</button>
-      <button id="btnModel" title="本地没有 Ollama 模型时，接 OpenAI 兼容 API">模型</button>
-      <button id="btnHot" style="display:none">课件热词</button>
-      <button id="btnNote" style="display:none">导出笔记</button>
-      <button onclick="location.href='/portal'">返回工作台</button>
-    </div>
-  </details>
+  <div class="topbar-group left">
+    <span class="brand-dot">听</span>
+    <div class="title" id="className">课堂听讲助手</div>
+    <span class="role-tag">教师</span>
+    <span class="pill" id="codePill" style="display:none">课程码 —</span>
+  </div>
+  <div class="topbar-group right">
+    <span class="pill" id="enginePill">引擎加载中</span>
+    <span class="pill" id="latPill">延迟 —</span>
+    <span class="cap-badge" id="capBadge" hidden title="采集链路健康度">—</span>
+    <span class="gate-tip" id="gateTip" hidden></span>
+    <button class="ghost" id="btnFix" style="display:none" title="低置信句待核对">待核对 <b id="fixCount">0</b></button>
+    <button class="ghost" id="btnMic" title="设备选择、10 秒声学校准、声纹注册">麦克风</button>
+    <button class="ghost" id="btnCmd" title="按住说：开始上课 / 这是重点 / 布置作业 / 点名 / 下一页">语音指令</button>
+    <button class="record-btn on" id="btnRecord" title="关掉后字幕照常上屏，但不写进笔记">● 记录中</button>
+    <details class="nav-more">
+      <summary>更多</summary>
+      <div class="nav-more-panel">
+        <button id="btnFast">低延迟 开</button>
+        <button id="btnLang" title="学生端原文下方显示英/日译文；本机 Ollama 异步翻译，不挡字幕">译文 关</button>
+        <button id="btnLib" title="本机保存的所有课堂，重启后也在">课堂库</button>
+        <button id="btnModel" title="本地没有 Ollama 模型时，接 OpenAI 兼容 API">模型</button>
+        <button id="btnHot" style="display:none">课件热词</button>
+        <button id="btnNote" style="display:none">导出笔记</button>
+        <button onclick="location.href='/portal'">返回工作台</button>
+      </div>
+    </details>
+  </div>
 </div>
 
 <div class="layout teacher">
@@ -50,7 +57,7 @@
         <span id="digestText"></span>
       </div>
       <div class="stage-text" id="caption" style="display:none">
-        <span class="placeholder">点「开始上课」，允许麦克风后直接讲课。字幕会在这里逐字出现，尾部浅色的是还没稳定的字。</span>
+        <span class="placeholder">点「开始上课」，允许麦克风后直接讲。尾部浅色的是还没稳定的字。</span>
       </div>
       <div class="stage-foot">
         <button id="btnStart" class="primary">开始上课</button>
@@ -58,7 +65,7 @@
         <button id="btnStop" class="ghost" disabled>结束并生成笔记</button>
         <button id="btnReplay" class="ghost">演练课稿</button>
       </div>
-      <div class="footnote">演练课稿不经过麦克风，只用来排练分层与知识沉淀；正式演示请用真实讲述。</div>
+      <div class="footnote">演练课稿不经过麦克风，只用于排练。</div>
     </div>
 
     <div class="card live3-card">
@@ -83,8 +90,8 @@
       </div>
 
       <div class="tab-pane on" data-pane="tasks">
-        <div class="hint" style="margin-bottom:10px">老师讲到“作业 / 随堂测 / 点名”时自动抓出来，先用本机 Ollama 润色，<b>发不发由你决定</b>。识别错了一句，忽略即可，不会自动推给学生。</div>
-        <div id="taskList" class="task-list"><div class="empty">还没有识别到待办。开始讲课后，说到布置作业、随堂小测或点名，会出现在这里。</div></div>
+        <div class="hint" style="margin-bottom:10px">讲到作业、随堂测、点名会自动抓出，<b>发不发由你决定</b>；识别错了忽略即可。</div>
+        <div id="taskList" class="task-list"><div class="empty">还没识别到待办。讲到作业、小测或点名会出现。</div></div>
         <div class="task-manual">
           <select id="taskKind">
             <option value="">自动判断</option>
@@ -95,11 +102,11 @@
           <input id="taskManual" placeholder="也可以手动补一条，例如：作业是习题3.2，下周一交" maxlength="160" />
           <button class="ghost tiny" id="taskCompose">识别并润色</button>
         </div>
-        <div class="hint" id="taskPolishHint">润色：本机 Ollama；连不上会自动退回本地规则。</div>
+        <div class="hint" id="taskPolishHint">润色：本地 Ollama，连不上退回规则。</div>
       </div>
 
       <div class="tab-pane" data-pane="calendar">
-        <div class="hint" style="margin-bottom:8px">按截止日期排的本课任务。待确认的作业/小测也会在老师视图里出现，但学生只看到已发布项。点任务可跳回老师讲它的那一句。</div>
+        <div class="hint" style="margin-bottom:8px">按截止日期排。学生只看到已发布的项；点任务可跳回讲它的那一句。</div>
         <div class="cal-head">
           <button class="ghost tiny" id="calPrev">上一周</button>
           <b id="calRange">—</b>
@@ -134,7 +141,7 @@
           <input type="file" id="cwFile" accept=".pptx,.docx,.txt,.md" />
           <button class="primary tiny" id="cwGo">解析</button>
         </div>
-        <div class="hint" id="cwHint">支持 .pptx / .docx / .txt / .md。原文件不落盘，只留每页标题与要点，顺手把这门课的术语补进热词表。</div>
+        <div class="hint" id="cwHint">支持 .pptx / .docx / .txt / .md。原文件不落盘，只留每页标题与要点。</div>
         <div id="cwList" class="cw-list"><div class="empty">还没导入课件。导入后点某一页，就能直接同步到全班屏幕。</div></div>
 
         <div class="sub-head">或者手动填一页</div>
@@ -151,7 +158,7 @@
       </div>
 
       <div class="tab-pane" data-pane="more">
-        <div class="hint" style="margin-bottom:10px">这是一套课中辅助工具，作业与出勤属于教务动作，默认折叠在这里，演示时可以直接跳过。</div>
+        <div class="hint" style="margin-bottom:10px">课中辅助工具，演示时可跳过。</div>
         <div class="sub-head">点名 / 签到</div>
         <div class="roll-box">
           <div id="rollNow" class="empty">还没点名。语音说到“点名 / 签到”会先在「语音待办」里等你确认。</div>
@@ -204,7 +211,7 @@
       </div>
       <div class="fb-alert" id="fbAlert" style="display:none"></div>
       <div id="fbList" class="fb-list">
-        <div class="empty">学生端有「懂了 / 没懂 / 再说」三个按钮，一点就回，不用出声。这里按句聚合并提示重讲。</div>
+        <div class="empty">学生点「懂了 / 没懂 / 再说」，这里按句聚合。</div>
       </div>
     </div>
     <div class="card panel">
@@ -212,7 +219,7 @@
         <h4>班级成员 <span class="hint" id="rosterHint">0 人在线</span></h4>
         <button class="ghost tiny" id="btnClearHands">清空举手</button>
       </div>
-      <div id="roster" class="roster"><div class="empty">把课程码发给学生，他们进来后会出现在这里。</div></div>
+      <div id="roster" class="roster"><div class="empty">把课程码发给学生，进来后会出现在这里。</div></div>
       <div class="announce-box">
         <input id="announceInput" placeholder="发一句班级公告，全班屏幕同时弹出" maxlength="80" />
         <button class="primary tiny" id="announceGo">发送</button>
@@ -388,6 +395,7 @@
 <script src="/assets/core/common.js"></script>
 <script src="/assets/audio/recorder.js"></script>
 <script src="/assets/teacher/teacher.js"></script>
+<script src="/assets/core/nav.js"></script>
 </body>
 </html>
 
