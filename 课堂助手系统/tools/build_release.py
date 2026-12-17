@@ -39,12 +39,14 @@ SITE_PACKAGES = [
     "numpy", "numpy.libs", "jieba", "pypinyin", "sherpa_onnx",
     "typing_inspection", "annotated_types", "annotated_doc",
     "exceptiongroup", "typing_extensions.py",
+    "PyQt5",              # 桌面客户端外壳（含 QtWebEngine 内嵌浏览器与 Qt5 运行库，约 274 MB）
 ]
 SITE_DIST_PREFIXES = [
     "fastapi-", "starlette-", "pydantic-", "pydantic_core-", "uvicorn-",
     "anyio-", "sniffio-", "h11-", "click-", "websockets-", "idna-",
     "numpy-", "jieba-", "pypinyin-", "sherpa_onnx-", "typing_inspection-",
     "annotated_types-", "annotated_doc-", "typing_extensions-", "exceptiongroup-",
+    "pyqt5-", "pyqt5_qt5-", "pyqt5_sip-", "pyqtwebengine-", "pyqtwebengine_qt5-",
 ]
 
 IGNORE_PARTS = {"__pycache__", ".pytest_cache", ".git"}
@@ -151,6 +153,8 @@ def stage_package() -> Path:
     copytree(PROJECT / "web", STAGE / "web")
     copytree(PROJECT / "docs", STAGE / "docs")
     shutil.copy2(PROJECT / "README.md", STAGE / "README.md")
+    # 桌面客户端入口：双击 启动.bat 后由它起服务 + 开原生窗口
+    shutil.copy2(PROJECT / "desktop.py", STAGE / "desktop.py")
 
     log("[3/5] 复制模型（约 208 MB）")
     copytree(REPO / "models", STAGE / "models")
@@ -158,7 +162,8 @@ def stage_package() -> Path:
     log("[4/5] 组装便携 Python 3.10")
     copy_runtime(STAGE)
 
-    for name in ("launcher.py", "启动.bat", "启动-局域网.bat", "启动-8010.bat", "使用说明.txt"):
+    for name in ("launcher.py", "启动.bat", "启动-局域网.bat", "启动-8010.bat",
+                 "启动-浏览器版.bat", "使用说明.txt"):
         shutil.copy2(PROJECT / "packaging" / name, STAGE / name)
 
     # bat 用 CRLF，避免 cmd 解析异常
@@ -193,6 +198,7 @@ def verify_runtime(stage: Path) -> None:
     code = (
         "import sys, sqlite3, numpy, jieba, pypinyin, fastapi, uvicorn, starlette, "
         "websockets, sherpa_onnx; "
+        "from PyQt5 import QtCore, QtWidgets, QtWebEngineWidgets; "
         "print('prefix=', sys.prefix); print('imports ok')"
     )
     r = subprocess.run([str(runtime), "-c", code], cwd=str(stage), env=env,
@@ -203,6 +209,10 @@ def verify_runtime(stage: Path) -> None:
         raise SystemExit("运行时自检失败：依赖没拷全")
     if str(stage) not in r.stdout:
         raise SystemExit(f"运行时不是便携模式，prefix 不对：{r.stdout}")
+    web_engine = (stage / "runtime" / "python" / "Lib" / "site-packages" / "PyQt5"
+                  / "Qt5" / "bin" / "QtWebEngineProcess.exe")
+    if not web_engine.exists():
+        raise SystemExit("桌面客户端缺少 QtWebEngineProcess.exe，PyQt5 没拷全")
     log("     便携运行时 OK")
 
 

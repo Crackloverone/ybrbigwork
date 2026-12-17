@@ -118,15 +118,20 @@
 └─ docs/                    架构说明、演示脚本、评测方案与预演报告
 ```
 
-## 启动
+## 启动（桌面客户端）
 
 ```powershell
-cd D:\Xuzj\ky\Project\ybrbigwork\课堂字幕系统
+cd D:\Xuzj\ky\Project\ybrbigwork\课堂助手系统
 python -m pip install -r requirements.txt
-.\启动.bat
+python desktop.py
 ```
 
-浏览器打开 `http://127.0.0.1:8000`。老师端创建课堂拿到 4 位课程码，学生端输入课程码加入。
+程序会直接弹出桌面客户端窗口（PyQt5 + QtWebEngine 内嵌页面）：后台线程起 uvicorn，窗口关掉后本地服务随之退出，不依赖浏览器、也没有命令行黑框。老师端创建课堂拿到 4 位课程码，学生端输入课程码加入。
+
+- `python desktop.py --lan`：局域网模式（学生手机可连，窗口标题会显示本机地址）
+- `python desktop.py --port 8010`：换端口
+- `packaging\启动.bat` / `启动-局域网.bat` / `启动-8010.bat`：离线包里的双击入口，走的是同一个 `desktop.py`
+- 备用：`packaging\launcher.py`（旧版，起服务后用系统浏览器打开）保留作回退
 
 ### 上课前先做三件事
 
@@ -227,12 +232,13 @@ python tools\build_release.py --no-zip   # 只组装到 build\release，先本�
 
 产物在项目根目录 `dist\课堂听讲助手-离线版-Windows-x64-<日期>.zip`，旁边有 `.sha256`。包内自带：
 
-- `runtime\python`：便携 Python 3.10 + 只需要的依赖（fastapi / uvicorn / numpy / sherpa-onnx / jieba 等，不含 scipy、torch）；
+- `runtime\python`：便携 Python 3.10 + 只需要的依赖（fastapi / uvicorn / numpy / sherpa-onnx / jieba / PyQt5 + QtWebEngine 等，不含 scipy、torch）；
 - `models`：paraformer、bge、3dspeaker、silero-vad，约 208 MB；
 - `backend` / `web` / `docs`，以及 `backend\data` 空库（不带任何真实课堂数据）；
-- `启动.bat`（本机）、`启动-局域网.bat`（学生手机加入）、`启动-8010.bat`（8000 被占用）、`使用说明.txt`。
+- `desktop.py` 桌面客户端入口；
+- `启动.bat`（本机客户端）、`启动-局域网.bat`（学生手机加入）、`启动-8010.bat`（8000 被占用）、`启动-浏览器版.bat`（备用，走系统浏览器）、`使用说明.txt`。
 
-启动器先轮询 `/api/health`，模型真加载完才开浏览器；页面地址是 `/teacher` 和 `/student`（不是 `.html`）。换机器解压即用，不联网、不写注册表，唯一会写的是包内 `backend\data\classroom.db`。
+启动器先轮询 `/api/health`，模型真加载完才把登录页载入客户端窗口；页面地址是 `/teacher` 和 `/student`（不是 `.html`）。换机器解压即用，不联网、不写注册表，唯一会写的是包内 `backend\data\classroom.db`。
 
 
 ## 五分钟演示

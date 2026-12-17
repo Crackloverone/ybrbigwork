@@ -5,3 +5,5 @@ sherpa-onnx>=1.10
 onnxruntime>=1.16
 jieba>=0.42
 pypinyin>=0.50
+PyQt5>=5.15
+PyQtWebEngine>=5.15
