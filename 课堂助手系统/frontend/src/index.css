@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f6f5f0;
+  --color-surface: #ffffff;
+  --color-ink: #18181b;
+  --color-ink-muted: #64635e;
+  --color-rail: #121316;
+  --color-rail-soft: #1b1d23;
+  --color-accent: #d4522e;
+  --color-accent-hover: #b84221;
+  --color-accent-soft: #fdf1ec;
+  --color-teal: #0d9488;
+}
+
+@layer base {
+  html, body {
+    font-family: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f6f5f0;
+    color: #18181b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled), a[href], select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d3ca;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.markmap-container svg {
+  width: 100%;
+  height: 100%;
+}
+.markmap-container .markmap-foreign {
+  font-family: "HarmonyOS Sans SC", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.markmap-container code {
+  background: #fdf1ec;
+  color: #b84221;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-right: 4px;
+}

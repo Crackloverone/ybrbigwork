@@ -1,9 +1,12 @@
-fastapi>=0.110
-uvicorn[standard]>=0.27
-numpy>=1.24
-sherpa-onnx>=1.10
-onnxruntime>=1.16
-jieba>=0.42
-pypinyin>=0.50
-PyQt5>=5.15
-PyQtWebEngine>=5.15
+# ClassFlow AI · 课堂听讲助手 2.0 后端依赖
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+websockets>=13.0
+numpy>=1.24.0
+sherpa-onnx>=1.10.0
+onnxruntime>=1.18.0
+jieba>=0.42.1
+pypinyin>=0.51.0
+pymupdf>=1.24.0
+pywebview>=5.3.0

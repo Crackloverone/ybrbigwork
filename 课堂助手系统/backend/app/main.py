@@ -1,68 +1,61 @@
-"""课堂听讲助手 · 后端入口：只负责装配。
-
-路由在 routers/ 下按业务域分文件，共享状态与权限校验在 deps.py。
-这个文件应当保持短小——要加接口，去对应的 routers 模块加。
-"""
+"""ClassFlow AI · 课堂听讲助手 2.0 后端入口（FastAPI + 现代化 SPA 静态托管）。"""
 from __future__ import annotations
 
-import asyncio
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import accounts, asr, audio_store, deps, persistence
-from .asr import streaming as asr_stream
-from .asr.speaker import load_verifier
-from .config import SPEAKER_ENABLED, WEB_DIR
-from .routers import (admin, auth, content, pages, sessions, system, teaching, voice, ws)
+from .api import admin, assignments, auth, classes, courses, sessions, system, voiceprint, ws
+from .config import FRONTEND_DIST
+from .core.security import bootstrap_admin
+from .db import init_db
+from .intelligence import retrieval
+from .speech import asr, audio_store, speaker, vad
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    accounts.bootstrap_admin()
-    for session in persistence.load_all():
-        deps.SESSIONS[session.code] = session
-    if deps.SESSIONS:
-        print(f"[落盘] 已恢复 {len(deps.SESSIONS)} 节历史课堂")
-    deps.ENGINE, deps.ENGINE_ERROR = asr.load_engine()
-    if deps.ENGINE:
-        print(f"[ASR] 已加载 {deps.ENGINE.name}（{deps.ENGINE.load_ms} ms）")
-    else:
-        print(f"[ASR] 未就绪，进入演练模式：{deps.ENGINE_ERROR}")
-    stream_info = asr_stream.warmup()
-    if stream_info.get("streaming"):
-        print(f"[流式] {stream_info.get('model')}")
-    else:
-        print(f"[流式] {stream_info.get('reason')}")
-    removed = audio_store.cleanup()
-    if removed:
-        print(f"[录音] 清理过期音频 {removed} 个")
-    if SPEAKER_ENABLED:
-        deps.VERIFIER, deps.SPEAKER_ERROR = load_verifier()
-        print(f"[声纹] {'已就绪' if deps.VERIFIER else '未启用：' + deps.SPEAKER_ERROR}")
-    saver = asyncio.create_task(deps._autosave())
+async def lifespan(_app: FastAPI):
+    init_db()
+    bootstrap_admin()
+    vad.vad_status()
+    asr.ENGINE.warmup_all()
+    speaker.init_speaker()
+    retrieval.init_retrieval()
+    cleaned = audio_store.cleanup_expired()
+    if cleaned:
+        print(f"[录音] 已清理过期音频 {cleaned} 个")
     yield
-    saver.cancel()
-    for session in list(deps.SESSIONS.values()):
-        if not session.dirty:
-            continue
-        try:
-            row = persistence.encode(session)
-            await asyncio.to_thread(persistence.write, row)
-        except Exception:                             # noqa: BLE001
-            pass
 
 
-app = FastAPI(title="课堂听讲助手", lifespan=lifespan)
+app = FastAPI(title="ClassFlow AI · 课堂听讲助手 2.0", version="2.0.0", lifespan=lifespan)
 
-app.mount("/assets", StaticFiles(directory=str(WEB_DIR / "assets")), name="assets")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-for module in (pages, auth, teaching, sessions, voice, content, admin, system, ws):
-    app.include_router(module.router)
+for mod in (auth, classes, courses, sessions, assignments, admin, system, voiceprint, ws):
+    app.include_router(mod.router)
+
+# 托管编译后的 React + Vite SPA
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
 
 
-if __name__ == "__main__":
-    import uvicorn
-
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=False)
+@app.get("/{full_path:path}")
+async def spa_fallback(full_path: str):
+    if full_path.startswith(("api/", "ws/")):
+        raise HTTPException(404, "接口不存在")
+    candidate = FRONTEND_DIST / full_path
+    if full_path and candidate.is_file():
+        return FileResponse(str(candidate))
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(str(index_file))
+    return {"ok": True, "message": "ClassFlow AI 2.0 后端运行中，请构建前端 (frontend/dist)。"}
