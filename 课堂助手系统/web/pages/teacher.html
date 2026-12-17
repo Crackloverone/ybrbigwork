@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/assets/core/unify.css?v=20261215a" />
   <link rel="stylesheet" href="/assets/core/nav.css" />
   <link rel="stylesheet" href="/assets/core/layout.css" />
+  <link rel="stylesheet" href="/assets/core/clean.css?v=20261217a" />
 </head>
 <body>
 <div id="sitebar"></div>
@@ -207,15 +208,6 @@
   <div class="stack">
     <div class="card panel">
       <div class="panel-head">
-        <h4>课堂反馈 <span class="hint" id="fbHint">没人反馈</span></h4>
-      </div>
-      <div class="fb-alert" id="fbAlert" style="display:none"></div>
-      <div id="fbList" class="fb-list">
-        <div class="empty">学生点「懂了 / 没懂 / 再说」，这里按句聚合。</div>
-      </div>
-    </div>
-    <div class="card panel">
-      <div class="panel-head">
         <h4>班级成员 <span class="hint" id="rosterHint">0 人在线</span></h4>
         <button class="ghost tiny" id="btnClearHands">清空举手</button>
       </div>
@@ -228,6 +220,15 @@
     <div class="card panel">
       <h4>课堂状态</h4>
       <div id="stats"><div class="empty">等待创建课堂…</div></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head">
+        <h4>课堂反馈 <span class="hint" id="fbHint">没人反馈</span></h4>
+      </div>
+      <div class="fb-alert" id="fbAlert" style="display:none"></div>
+      <div id="fbList" class="fb-list">
+        <div class="empty">学生点「懂了 / 没懂 / 再说」，这里按句聚合。</div>
+      </div>
     </div>
     <div class="card panel">
       <div class="panel-head">

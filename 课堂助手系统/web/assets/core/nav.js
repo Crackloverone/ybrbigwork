@@ -34,6 +34,7 @@
     const here = location.pathname.replace(/\/$/, '') || '/portal';
 
     host.className = 'sitebar';
+    document.documentElement.classList.toggle('sb-has-code', !!code);
     host.innerHTML = `
       <a class="sb-brand" href="${withCtx('/portal')}"><span class="sb-dot">听</span><span>课堂听讲助手</span></a>
       <nav class="sb-nav">${list.map((s) => {
